@@ -1,0 +1,83 @@
+// Not fully verified yet
+import { join } from 'node:path';
+
+import { commands, window, workspace } from 'vscode';
+import { LanguageClient, TransportKind } from 'vscode-languageclient/node';
+
+import type { ExtensionContext, OutputChannel } from 'vscode';
+import type { LanguageClientOptions, ServerOptions } from 'vscode-languageclient/node';
+
+let client: LanguageClient | undefined;
+let outputChannel: OutputChannel;
+
+export async function activate(context: ExtensionContext): Promise<void> {
+  outputChannel = window.createOutputChannel('GPLint');
+  outputChannel.appendLine('GPLint extension activating...');
+  outputChannel.appendLine(`Extension path: ${context.extensionPath}`);
+
+  const serverModule = context.asAbsolutePath(join('server', 'out', 'server.js'));
+  outputChannel.appendLine(`Server module: ${serverModule}`);
+
+  const serverOptions: ServerOptions = {
+    run: { module: serverModule, transport: TransportKind.ipc },
+    debug: {
+      module: serverModule,
+      transport: TransportKind.ipc,
+      options: { execArgv: ['--nolazy', '--inspect=6009'] },
+    },
+  };
+
+  const clientOptions: LanguageClientOptions = {
+    documentSelector: [
+      { scheme: 'file', language: 'gherkin' },
+      { scheme: 'file', language: 'feature' },
+      { scheme: 'file', language: 'cucumber' },
+      { scheme: 'file', pattern: '**/*.feature' },
+    ],
+    synchronize: {
+      fileEvents: workspace.createFileSystemWatcher('**/.gplintrc'),
+    },
+    diagnosticPullOptions: {
+      onChange: true,
+      onSave: true,
+    },
+    outputChannel,
+  };
+
+  client = new LanguageClient(
+    'gplint',
+    'GPLint Language Server',
+    serverOptions,
+    clientOptions,
+  );
+
+  context.subscriptions.push(
+    commands.registerCommand('gplint.restart', async () => {
+      if (client) {
+        outputChannel.appendLine('Restarting GPLint server...');
+        await client.restart();
+        window.showInformationMessage('GPLint server restarted.');
+      }
+    }),
+    commands.registerCommand('gplint.revalidate', async () => {
+      if (client) {
+        outputChannel.appendLine('Revalidating all files...');
+        await client.sendRequest('gplint/revalidate');
+      }
+    }),
+  );
+
+  try {
+    await client.start();
+    outputChannel.appendLine('GPLint Language Server started successfully,');
+  } catch (err: any) {
+    outputChannel.appendLine(`ERROR: Failed to start GPLint server: ${err?.essage ?? err}`);
+    window.showErrorMessage('GPLint: Failed to start language server. See Output > GPLint.');
+  }
+}
+
+export async function deactivate(): Promise<void> {
+  if (client) {
+    await client.stop();
+  }
+}

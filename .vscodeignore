@@ -1,0 +1,13 @@
+.vscode/**
+node_modules/**
+client/src/**
+server/src/**
+shared/**
+*.ts
+tsconfig*.json
+esbuild.mjs
+.gitignore
+eslint.config.mjs
+package-lock.json
+npm-debug.log
+.DS_Store
