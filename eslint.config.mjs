@@ -54,5 +54,10 @@ export default defineConfig([
       '@stylistic/max-len': ['error', { code: 120, tabWidth: 2 }],
       '@typescript-eslint/no-explicit-any': 'off',
     },
+    settings: {
+      node: {
+        version: '>=22.0.0',
+      },
+    },
   },
 ]);

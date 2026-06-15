@@ -1,0 +1,4 @@
+{
+  "no-trailing-spaces": "error",
+  "no-unnamed-features": "error"
+}
