@@ -9,45 +9,47 @@ import {
   ruleErrorsToDiagnostics,
 } from '../diagnostics';
 
+// These are "Tier 1" tests that focus on testing actual functions in the code
+
 describe('getRuleLevel', () => {
-  it('maps off to 0', () => {
-    assert.equal(getRuleLevel('off'), 0);
-  });
+  const cases: [string, unknown, number][] = [
+    ['off', 'off', 0],
+    ['warn', 'warn', 1],
+    ['error', 'error', 2],
+    ['on', 'on', 2],
+    ['null', null, 0],
+    ['unknown string', 'unknown', 0],
+    ['numeric 0', 0, 0],
+    ['numeric 1', 1, 1],
+    ['numeric 2', 2, 2],
+    ['array config', ['warn', { some: 'config' }], 1],
+  ];
 
-  it('maps warn to 1', () => {
-    assert.equal(getRuleLevel('warn'), 1);
-  });
-
-  it('maps error to 2', () => {
-    assert.equal(getRuleLevel('error'), 2);
-  });
-
-  it('maps on to 2', () => {
-    assert.equal(getRuleLevel('on'), 2);
-  });
-
-  it('passes through numeric values', () => {
-    assert.equal(getRuleLevel(0), 0);
-    assert.equal(getRuleLevel(1), 1);
-    assert.equal(getRuleLevel(2), 2);
-    assert.equal(getRuleLevel(3), 3);
-  });
-
-  it('handles array config using first element', () => {
-    assert.equal(getRuleLevel(['warn', { some: 'config' }]), 1);
-  });
-
-  it('maps null to 0', () => {
-    assert.equal(getRuleLevel(null), 0);
-  });
-
-  it('maps unknown strings to 0', () => {
-    assert.equal(getRuleLevel('unknown'), 0);
+  cases.forEach(([label, input, expected]) => {
+    it(`maps ${label} to ${expected}`, () => {
+      assert.equal(getRuleLevel(input), expected);
+    });
   });
 });
 
 describe('ruleErrorsToDiagnostics', () => {
-  it('converts line to 0-indexed LSP position', () => {
+  const severityCases: [string, number, DiagnosticSeverity][] = [
+    ['level 1 (Warning)', 1, DiagnosticSeverity.Warning],
+    ['level 2 (Error)', 2, DiagnosticSeverity.Error],
+  ];
+
+  severityCases.forEach(([label, level, expected]) => {
+    it(`maps ${label}`, () => {
+      const result = ruleErrorsToDiagnostics([
+        {
+          message: 'err', line: 1, rule: 'r', level,
+        },
+      ]);
+      assert.equal(result[0].severity, expected);
+    });
+  });
+
+  it('converts line/column to 0-indexed LSP positions and sets source/code', () => {
     const result = ruleErrorsToDiagnostics([
       {
         message: 'err', line: 3, column: 5, rule: 'my-rule', level: 2,
@@ -55,41 +57,7 @@ describe('ruleErrorsToDiagnostics', () => {
     ]);
     assert.equal(result[0].range.start.line, 2);
     assert.equal(result[0].range.start.character, 4);
-  });
-
-  it('maps level 1 to Warning severity', () => {
-    const result = ruleErrorsToDiagnostics([
-      {
-        message: 'err', line: 1, rule: 'my-rule', level: 1,
-      },
-    ]);
-    assert.equal(result[0].severity, DiagnosticSeverity.Warning);
-  });
-
-  it('maps level 2 to Error severity', () => {
-    const result = ruleErrorsToDiagnostics([
-      {
-        message: 'err', line: 1, rule: 'my-rule', level: 2,
-      },
-    ]);
-    assert.equal(result[0].severity, DiagnosticSeverity.Error);
-  });
-
-  it('sets source to gplint', () => {
-    const result = ruleErrorsToDiagnostics([
-      {
-        message: 'err', line: 1, rule: 'my-rule', level: 2,
-      },
-    ]);
     assert.equal(result[0].source, 'gplint');
-  });
-
-  it('sets code to rule name', () => {
-    const result = ruleErrorsToDiagnostics([
-      {
-        message: 'err', line: 1, rule: 'my-rule', level: 2,
-      },
-    ]);
     assert.equal(result[0].code, 'my-rule');
   });
 

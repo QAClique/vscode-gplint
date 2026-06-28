@@ -1,10 +1,10 @@
 import { promises as fsp } from 'node:fs';
+import { glob } from 'node:fs/promises';
 import {
   dirname, isAbsolute, join, posix, resolve,
 } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { glob } from 'glob';
 import {
   createConnection,
   DocumentDiagnosticReportKind,
@@ -65,8 +65,12 @@ const configCache = new Map<string, any>();
 connection.onInitialize((params) => {
   connection.console.info('GPLint server initializing...');
   if (params.workspaceFolders) {
-    workspaceFolders = params.workspaceFolders.map((f) => URI.parse(f.uri).fsPath);
-    connection.console.info(`Workspace folders: ${workspaceFolders.join(', ')}`);
+    workspaceFolders = params.workspaceFolders.map(
+      (f) => URI.parse(f.uri).fsPath,
+    );
+    connection.console.info(
+      `Workspace folders: ${workspaceFolders.join(', ')}`,
+    );
   }
 
   const capabilities: ServerCapabilities = {
@@ -107,24 +111,33 @@ connection.onRequest('gplint/revalidate', () => {
   connection.languages.diagnostics.refresh();
 });
 
-async function findModulePath(
+async function walkUp(
   startDir: string,
-  moduleName: string,
+  predicate: (dir: string) => Promise<boolean>,
 ): Promise<string | null> {
   let dir = startDir;
   while (true) {
-    const candidate = join(dir, 'node_modules', moduleName);
-    try {
-      await fsp.access(candidate);
-      return candidate;
-    } catch {
-      // not found, continue searching up
-    }
+    if (await predicate(dir)) return dir;
     const parent = dirname(dir);
     if (parent === dir) break;
     dir = parent;
   }
   return null;
+}
+
+async function findModulePath(
+  startDir: string,
+  moduleName: string,
+): Promise<string | null> {
+  const found = await walkUp(startDir, async (dir) => {
+    try {
+      await fsp.access(join(dir, 'node_modules', moduleName));
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  return found ? join(found, 'node_modules', moduleName) : null;
 }
 
 async function resolveGplintLibrary(documentPath: string): Promise<boolean> {
@@ -204,9 +217,16 @@ async function runRules(
         resolvedDir.replace(/\\/g, '/'),
         '*.?(c|m)@(j|t)s',
       );
-      return glob(pattern, {
-        ignore: posix.join(resolvedDir.replace(/\\/g, '/'), '**/*.d.?(c|m)ts'),
-      });
+      const result: string[] = [];
+      // eslint-disable-next-line no-restricted-syntax
+      for await (const entry of glob(pattern, {
+        exclude: [
+          posix.join(resolvedDir.replace(/\\/g, '/'), '**/*.d.?(c|m)ts'),
+        ],
+      })) {
+        result.push(entry);
+      }
+      return result;
     }),
   );
 
@@ -238,7 +258,7 @@ async function runRules(
         }
       } catch (err: any) {
         connection.console.warn(
-          `Rule "${rule.name}" threw: ${err?.message ?? err}`,
+          `Rule '${rule.name}' threw: ${err?.message ?? err}`,
         );
       }
 
@@ -274,19 +294,16 @@ async function loadConfig(documentDir: string): Promise<any> {
   if (isAbsolute(configFileName)) {
     config = await readConfigFile(configFileName);
   } else {
-    let dir = documentDir;
-    while (true) {
-      const candidate = join(dir, configFileName);
+    const found = await walkUp(documentDir, async (dir) => {
       try {
-        await fsp.access(candidate);
-        config = await readConfigFile(candidate);
-        break;
+        await fsp.access(join(dir, configFileName));
+        return true;
       } catch {
-        // not found, continue searching up
+        return false;
       }
-      const parent = dirname(dir);
-      if (parent === dir) break;
-      dir = parent;
+    });
+    if (found) {
+      config = await readConfigFile(join(found, configFileName));
     }
   }
 

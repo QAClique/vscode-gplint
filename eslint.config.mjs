@@ -56,7 +56,7 @@ export default defineConfig([
     },
     settings: {
       node: {
-        version: '>=22.0.0',
+        version: '>=24.0.0',
       },
     },
   },

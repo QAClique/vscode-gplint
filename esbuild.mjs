@@ -5,7 +5,7 @@ const watch = process.argv.includes('--watch');
 const clientOptions = {
   bundle: true,
   platform: 'node',
-  target: 'node22',
+  target: 'node24',
   sourcemap: true,
   minify: !watch,
   logLevel: 'info',
@@ -18,14 +18,19 @@ const clientOptions = {
 const serverOptions = {
   bundle: true,
   platform: 'node',
-  target: 'node22',
+  target: 'node24',
   sourcemap: true,
   minify: !watch,
   logLevel: 'info',
   entryPoints: ['./server/src/server.ts'],
   outfile: './server/out/server.js',
   format: 'cjs',
-  external: ['gplint', '@cucumber/gherkin', '@cucumber/gherkin-streams', '@cucumber/messages'],
+  external: [
+    'gplint',
+    '@cucumber/gherkin',
+    '@cucumber/gherkin-streams',
+    '@cucumber/messages',
+  ],
 };
 
 if (watch) {
@@ -38,8 +43,5 @@ if (watch) {
   // eslint-disable-next-line no-console
   console.log('Watching for changes...');
 } else {
-  await Promise.all([
-    build(clientOptions),
-    build(serverOptions),
-  ]);
+  await Promise.all([build(clientOptions), build(serverOptions)]);
 }
