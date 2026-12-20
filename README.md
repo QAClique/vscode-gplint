@@ -7,7 +7,7 @@
 [![VS Code](https://img.shields.io/badge/vscode-%5E1.150.0-blue)](https://code.visualstudio.com)
 [![License](https://img.shields.io/badge/license-ISC-blue)](LICENSE)
 
-Integrates [GPLint](https://github.com/qaclique/gplint) Gherkin/Feature linting into Visual Studio Code.
+Integrates [GPLint](https://github.com/gplint/gplint) Gherkin/Feature linting into Visual Studio Code.
 
 ## Features
 
@@ -66,7 +66,7 @@ Configure rules in `.gplintrc` at your project root:
 ## Development
 
 ```bash
-git clone <repo>
+git clone https://github.com/QAclique/vscode-gplint.git
 cd vscode-gplint
 npm install
 npm run build

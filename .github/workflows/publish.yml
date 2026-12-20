@@ -1,22 +1,20 @@
 name: Publish to Marketplace
 
-# Manual first release (0.0.1). Once proven, uncomment the workflow_run trigger
-# below to publish automatically after CI succeeds on main.
-#
-# on:
-#   workflow_run:
-#     workflows: ["CI"]
-#     branches: [main]
-#     types:
-#       - completed
-
+# Manual first release (0.0.1). Once that is proven, enable automatic
+# publishing for 1.0.0+ by uncommenting the workflow_run trigger below.
 on:
   workflow_dispatch:
+  # workflow_run:
+  #   workflows: ["CI"]
+  #   branches: [main]
+  #   types:
+  #     - completed
 
 jobs:
   publish:
-    # Uncomment when automating: only publish if CI completed successfully
-    # if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    # Manual runs always publish; automated workflow_run publishing only
+    # proceeds when the triggering CI run succeeded.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
 
     steps:
@@ -32,6 +30,7 @@ jobs:
       - run: npm run tsc
       - run: npm test
       - run: npm run build
+      - run: npm audit --audit-level=high
       # Build the VSIX once, then publish that exact artifact to both registries.
       - run: npm run package
       - name: Publish to VS Code Marketplace

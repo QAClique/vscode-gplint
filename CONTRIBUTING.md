@@ -66,7 +66,7 @@ Both receive the same `.vsix`.
 
 1. Update `CHANGELOG.md` and the version in `package.json`.
 2. Merge to `main` and tag the release (`vX.Y.Z`) so
-   `publish.yml` attaches the `.vsix` to a GitHub Release.
+   `release.yml` attaches the `.vsix` to a GitHub Release.
 3. Run the **Publish to Marketplace** workflow (`workflow_dispatch`).
    It runs the full gate suite, packages once, and publishes the same
    VSIX to both registries.
