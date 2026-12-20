@@ -5,6 +5,7 @@ client/src/**
 server/src/**
 server/out-test/**
 docs/**
+demo/**
 shared/**
 **/*.map
 *.ts
