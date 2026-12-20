@@ -9,6 +9,10 @@
 
 Integrates [GPLint](https://github.com/gplint/gplint) Gherkin/Feature linting into Visual Studio Code.
 
+## Demo
+
+![GPLint showing a red squiggle in real time when a second Given step should use And](media/demo.gif)
+
 ## Features
 
 - Lints `.feature` files as you type

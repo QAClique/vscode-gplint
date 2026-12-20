@@ -6,6 +6,7 @@ server/src/**
 server/out-test/**
 docs/**
 demo/**
+media/**
 shared/**
 **/*.map
 *.ts
