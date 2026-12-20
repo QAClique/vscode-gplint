@@ -1,6 +1,6 @@
-import { DiagnosticSeverity } from 'vscode-languageserver/node';
+import { DiagnosticSeverity } from "vscode-languageserver/node";
 
-import type { Diagnostic } from 'vscode-languageserver/node';
+import type { Diagnostic } from "vscode-languageserver/node";
 
 export interface RuleError {
   message: string;
@@ -14,16 +14,16 @@ export function getRuleLevel(ruleConfig: unknown): number {
   const level = Array.isArray(ruleConfig) ? ruleConfig[0] : ruleConfig;
   if (level === null) return 0;
 
-  if (typeof level === 'number') return level;
+  if (typeof level === "number") return level;
 
   const levelStr = String(level).toLowerCase();
   switch (levelStr) {
-    case 'off':
+    case "off":
       return 0;
-    case 'warn':
+    case "warn":
       return 1;
-    case 'error':
-    case 'on':
+    case "error":
+    case "on":
       return 2;
     default: {
       const num = Number(level);
@@ -36,7 +36,7 @@ export function parseErrorsToDiagnostics(parseErrors: any[]): Diagnostic[] {
   return parseErrors.map((error) => {
     const line = error.source?.location?.line ?? 1;
     const column = error.source?.location?.column ?? 0;
-    const message = error.message ?? 'Gherkin parse error';
+    const message = error.message ?? "Gherkin parse error";
 
     return {
       severity: DiagnosticSeverity.Error,
@@ -51,8 +51,8 @@ export function parseErrorsToDiagnostics(parseErrors: any[]): Diagnostic[] {
         },
       },
       message,
-      source: 'gplint',
-      code: 'parse-error',
+      source: "gplint",
+      code: "parse-error",
     };
   });
 }
@@ -61,7 +61,8 @@ export function ruleErrorsToDiagnostics(errors: any[]): Diagnostic[] {
   return errors.map((error) => {
     const line = Math.max(0, (error.line ?? 1) - 1);
     const column = Math.max(0, (error.column ?? 1) - 1);
-    const severity = error.level === 1 ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error;
+    const severity =
+      error.level === 1 ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error;
 
     return {
       severity,
@@ -70,7 +71,7 @@ export function ruleErrorsToDiagnostics(errors: any[]): Diagnostic[] {
         end: { line, character: Number.MAX_SAFE_INTEGER },
       },
       message: error.message,
-      source: 'gplint',
+      source: "gplint",
       code: error.rule,
     };
   });

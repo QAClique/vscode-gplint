@@ -1,16 +1,17 @@
-import path from 'node:path';
+import path from "node:path";
 
-import { includeIgnoreFile } from '@eslint/compat';
-import js from '@eslint/js';
-import { defineConfig } from 'eslint/config';
-import { configs, plugins, rules } from 'eslint-config-airbnb-extended';
+import { includeIgnoreFile } from "@eslint/compat";
+import js from "@eslint/js";
+import { defineConfig } from "eslint/config";
+import { configs, plugins, rules } from "eslint-config-airbnb-extended";
+import prettier from "eslint-config-prettier";
 
-const gitignorePath = path.resolve('.', '.gitignore');
+const gitignorePath = path.resolve(".", ".gitignore");
 
 const jsConfig = defineConfig([
   // ESLint recommended config
   {
-    name: 'js/config',
+    name: "js/config",
     ...js.configs.recommended,
   },
   // Stylistic plugin
@@ -48,15 +49,22 @@ export default defineConfig([
   ...nodeConfig,
   // TypeScript config
   ...typescriptConfig,
+  // Prettier: disables ESLint rules that conflict with Prettier formatting.
+  ...[prettier],
   {
     rules: {
-      'no-await-in-loop': 'off',
-      '@stylistic/max-len': ['error', { code: 120, tabWidth: 2 }],
-      '@typescript-eslint/no-explicit-any': 'off',
+      "no-await-in-loop": "off",
+      "@stylistic/max-len": ["error", { code: 120, tabWidth: 2 }],
+      "@typescript-eslint/no-explicit-any": "off",
+      // `vscode` is provided by the VS Code host at runtime (not an npm package),
+      // and this config file itself imports dev-only tooling (eslint, @eslint/*, etc.).
+      // Those are all legitimate in a VS Code extension, so disable the
+      // extraneous-dependencies rule.
+      "import-x/no-extraneous-dependencies": "off",
     },
     settings: {
       node: {
-        version: '>=24.0.0',
+        version: ">=24.0.0",
       },
     },
   },

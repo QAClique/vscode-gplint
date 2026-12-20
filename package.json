@@ -10,7 +10,7 @@
     "url": "https://github.com/QAclique/vscode-gplint"
   },
   "engines": {
-    "vscode": "^1.124.0"
+    "vscode": "^1.150.0"
   },
   "categories": [
     "Linters"
@@ -82,6 +82,8 @@
     "watch": "node esbuild.mjs --watch",
     "tsc": "tsc --noEmit",
     "lint": "eslint . --ext .ts,.mjs",
+    "lint:fix": "eslint . --ext .ts,.mjs --fix && prettier --write .",
+    "format": "prettier --write .",
     "clean": "rm -rf client/out server/out",
     "package": "vsce package",
     "test": "tsc -p tsconfig.test.json --skipLibCheck && node --test \"server/out-test/**/*.test.js\"",
@@ -90,19 +92,22 @@
     "test:coverage": "tsc -p tsconfig.test.json --skipLibCheck && node --test --experimental-test-coverage \"server/out-test/**/*.test.js\""
   },
   "devDependencies": {
-    "@cucumber/gherkin": "^26.2.0",
-    "@cucumber/messages": "^32.3.1",
+    "@cucumber/gherkin": "^42.0.1",
+    "@cucumber/messages": "^34.2.1",
     "@eslint/compat": "^2.1.0",
     "@eslint/js": "^9.39.4",
-    "@types/node": "^25.9.1",
+    "@types/node": "^24.0.0",
     "eslint": "^9.39.4",
-    "eslint-config-airbnb-extended": "^3.1.0",
-    "gplint": "^2.5.2",
-    "typescript": "^6.0.3"
+    "eslint-config-airbnb-extended": "^3.3.0",
+    "eslint-config-prettier": "^10.2.0",
+    "gplint": "^2.6.2",
+    "prettier": "^3.10.3",
+    "typescript": "^6.0.3",
+    "@vscode/vsce": "^4.1.1"
   },
   "dependencies": {
-    "@types/vscode": "^1.120.0",
-    "esbuild": "^0.28.0",
+    "@types/vscode": "^1.150.0",
+    "esbuild": "^0.28.2",
     "vscode-languageclient": "^9.0.1",
     "vscode-languageserver": "^9.0.1",
     "vscode-languageserver-textdocument": "^1.0.12",

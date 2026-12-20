@@ -1,0 +1,94 @@
+# Agent directives for vscode-gplint
+
+This file directs AI agents (and humans) working on the GPLint VS Code extension.
+Read it before writing code. The rules here are non-negotiable unless you update
+this file first.
+
+## What this plugin does
+
+It is a VS Code language-client extension that runs the [gplint](https://github.com/gplint/gplint)
+Gherkin linter on every change to `.feature` / `.gherkin` / `.cucumber` files and
+shows linting errors as red squiggly lines via the LSP diagnostic pull model.
+
+Architecture (see `docs/adr/0001-architecture.md`):
+
+```
+VS Code (extension host, client/src/extension.ts)
+  → LanguageClient (vscode-languageclient)
+    → LSP server (server/src/server.ts)
+      → gplint + @cucumber/gherkin + @cucumber/messages
+        resolved from the USER's workspace at runtime (not bundled)
+```
+
+## What we own vs. what we don't own
+
+**We own:** the VS Code extension client, the LSP server, diagnostics mapping,
+config loading, and the glue between them.
+
+**We do NOT own:** VS Code itself (it's the host), gplint (external npm package),
+@cucumber/gherkin / @cucumber/messages (external npm packages resolved from the
+user's workspace).
+
+**Consequence:** We do **not** write unit tests for VS Code or for gplint.
+Tests live in `server/src/tests/` and cover only the plugin's own code:
+pure functions (`diagnostics.ts`) and contract tests at the gplint boundary
+(position mapping, source/code tagging).
+
+## Test pyramid
+
+1. **Unit tests** (base, many): pure functions in `server/src/diagnostics.ts`.
+   Run with `node --test`. Fast, cheap, no mocks.
+2. **Contract tests** (middle, few): at the gplint boundary. Verify that our
+   `ruleErrorsToDiagnostics()` correctly maps gplint's reported line numbers
+   to 0-based LSP positions, and that `source`/`code`/`severity` are set right.
+   Do NOT hardcode gplint's internal line numbers.
+3. **E2E tests** (minimal): none currently. Manual F5 verification in VS Code
+   is the E2E gate.
+
+## Coding standard
+
+- **ESLint 9** flat config (`eslint.config.mjs`).
+- Style base: `eslint-config-airbnb-extended` (Airbnb-inspired, ESLint 9 compatible).
+- Formatting: **Prettier** owns formatting; ESLint owns logic. Run
+  `npm run format` to fix, `npm run lint:fix` to autofix lint + format.
+- TypeScript: strict mode, `tsc --noEmit` must pass.
+- Line length: 120 chars, 2-space indent.
+
+## npm scripts
+
+| Script                  | Purpose                                 |
+| ----------------------- | --------------------------------------- |
+| `npm run build`         | esbuild bundle client + server          |
+| `npm run lint`          | ESLint (must pass, zero errors)         |
+| `npm run lint:fix`      | ESLint --fix + Prettier --write         |
+| `npm run format`        | Prettier --write                        |
+| `npm run tsc`           | TypeScript type-check (must pass)       |
+| `npm test`              | Compile test TS + run `node --test`     |
+| `npm run test:ci`       | JUnit reporter for CI                   |
+| `npm run test:coverage` | Coverage via Node experimental coverage |
+| `npm run package`       | `vsce package` (produces .vsix)         |
+
+## Before every PR
+
+1. `npm run lint` — zero errors
+2. `npm run tsc` — passes
+3. `npm test` — all tests pass
+4. `npm run build` — esbuild bundles successfully
+5. `npm run format` — if Prettier changed anything, commit those changes too
+
+## Dev workflow
+
+- `F5` in VS Code launches a new Extension Development Host with the plugin
+  loaded. Verify `.feature` files get red squiggly lines before submitting.
+- The server resolves `gplint` from the user's workspace (`npm install gplint`
+  in the target project), so you must have gplint installed in a test workspace
+  to verify end-to-end.
+
+## What AI agents must NOT do
+
+- Do NOT add unit tests that exercise VS Code APIs directly (we don't own VS Code).
+- Do NOT add unit tests that assert gplint's internal behavior or hardcoded line
+  numbers from gplint's rules (we don't own gplint).
+- Do NOT upgrade ESLint to v10 without first confirming `eslint-config-airbnb-extended`
+  supports it (it currently only supports ESLint 9).
+- Do NOT bundle gplint into the VSIX; it is resolved from the user's workspace.

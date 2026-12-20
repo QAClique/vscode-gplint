@@ -1,4 +1,4 @@
-import type { Envelope, SourceMediaType } from '@cucumber/messages';
+import type { Envelope, SourceMediaType } from "@cucumber/messages";
 
 export interface GherkinModule {
   generateMessages: (
@@ -59,7 +59,7 @@ export function parseGherkinContent(
     }
   });
 
-  const eol = content.includes('\r\n') ? '\r\n' : '\n';
+  const eol = content.includes("\r\n") ? "\r\n" : "\n";
   const file = {
     relativePath: uri,
     lines: content.split(eol),

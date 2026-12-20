@@ -1,9 +1,7 @@
-import { promises as fsp } from 'node:fs';
-import { glob } from 'node:fs/promises';
-import {
-  dirname, isAbsolute, join, posix, resolve,
-} from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { promises as fsp } from "node:fs";
+import { glob } from "node:fs/promises";
+import { dirname, isAbsolute, join, posix, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 import {
   createConnection,
@@ -11,26 +9,26 @@ import {
   ProposedFeatures,
   TextDocuments,
   TextDocumentSyncKind,
-} from 'vscode-languageserver/node';
-import { TextDocument } from 'vscode-languageserver-textdocument';
-import { URI } from 'vscode-uri';
+} from "vscode-languageserver/node";
+import { TextDocument } from "vscode-languageserver-textdocument";
+import { URI } from "vscode-uri";
 
+import { defaultSettings } from "../../shared/settings";
 import {
   getRuleLevel,
   parseErrorsToDiagnostics,
   ruleErrorsToDiagnostics,
-} from './diagnostics';
-import { parseGherkinContent } from './gherkin';
-import { defaultSettings } from '../../shared/settings';
+} from "./diagnostics";
+import { parseGherkinContent } from "./gherkin";
 
 import type {
   FullDocumentDiagnosticReport,
   ServerCapabilities,
-} from 'vscode-languageserver/node';
+} from "vscode-languageserver/node";
 
-import type { RuleError } from './diagnostics';
-import type { GherkinModule, MessagesModule } from './gherkin';
-import type { GplintSettings } from '../../shared/settings';
+import type { GplintSettings } from "../../shared/settings";
+import type { RuleError } from "./diagnostics";
+import type { GherkinModule, MessagesModule } from "./gherkin";
 
 const connection = createConnection(ProposedFeatures.all);
 const documents = new TextDocuments<TextDocument>(TextDocument);
@@ -51,8 +49,8 @@ interface ResolvedPaths {
 }
 
 let resolvedPaths: ResolvedPaths = {
-  gplintPath: '',
-  rulesDir: '',
+  gplintPath: "",
+  rulesDir: "",
   gherkin: null,
   messages: null,
 };
@@ -63,13 +61,13 @@ let lintCounter = 0;
 const configCache = new Map<string, any>();
 
 connection.onInitialize((params) => {
-  connection.console.info('GPLint server initializing...');
+  connection.console.info("GPLint server initializing...");
   if (params.workspaceFolders) {
     workspaceFolders = params.workspaceFolders.map(
       (f) => URI.parse(f.uri).fsPath,
     );
     connection.console.info(
-      `Workspace folders: ${workspaceFolders.join(', ')}`,
+      `Workspace folders: ${workspaceFolders.join(", ")}`,
     );
   }
 
@@ -80,7 +78,7 @@ connection.onInitialize((params) => {
       save: { includeText: false },
     },
     diagnosticProvider: {
-      identifier: 'gplint',
+      identifier: "gplint",
       interFileDependencies: false,
       workspaceDiagnostics: false,
     },
@@ -90,7 +88,7 @@ connection.onInitialize((params) => {
 });
 
 function updateSettings(): void {
-  connection.workspace.getConfiguration('gplint').then((config) => {
+  connection.workspace.getConfiguration("gplint").then((config) => {
     if (config) {
       globalSettings = { ...defaultSettings, ...config };
     }
@@ -98,7 +96,7 @@ function updateSettings(): void {
 }
 
 connection.onInitialized(() => {
-  connection.console.info('GPLint server initialized. ');
+  connection.console.info("GPLint server initialized. ");
   connection.onDidChangeConfiguration((_params) => {
     updateSettings();
     configCache.clear();
@@ -106,7 +104,7 @@ connection.onInitialized(() => {
   });
 });
 
-connection.onRequest('gplint/revalidate', () => {
+connection.onRequest("gplint/revalidate", () => {
   configCache.clear();
   connection.languages.diagnostics.refresh();
 });
@@ -131,13 +129,13 @@ async function findModulePath(
 ): Promise<string | null> {
   const found = await walkUp(startDir, async (dir) => {
     try {
-      await fsp.access(join(dir, 'node_modules', moduleName));
+      await fsp.access(join(dir, "node_modules", moduleName));
       return true;
     } catch {
       return false;
     }
   });
-  return found ? join(found, 'node_modules', moduleName) : null;
+  return found ? join(found, "node_modules", moduleName) : null;
 }
 
 async function resolveGplintLibrary(documentPath: string): Promise<boolean> {
@@ -150,10 +148,10 @@ async function resolveGplintLibrary(documentPath: string): Promise<boolean> {
   // eslint-disable-next-line no-restricted-syntax
   for (const dir of searchDirs) {
     try {
-      const gplintPath = await findModulePath(dir, 'gplint');
+      const gplintPath = await findModulePath(dir, "gplint");
       if (gplintPath) {
-        const gherkinPath = await findModulePath(dir, '@cucumber/gherkin');
-        const messagesPath = await findModulePath(dir, '@cucumber/messages');
+        const gherkinPath = await findModulePath(dir, "@cucumber/gherkin");
+        const messagesPath = await findModulePath(dir, "@cucumber/messages");
 
         if (!gherkinPath || !messagesPath) {
           connection.console.warn(
@@ -161,16 +159,16 @@ async function resolveGplintLibrary(documentPath: string): Promise<boolean> {
           );
         } else {
           const gherkinUrl = pathToFileURL(
-            join(gherkinPath, 'dist', 'src', 'index.js'),
+            join(gherkinPath, "dist", "src", "index.js"),
           ).href;
           const messagesUrl = pathToFileURL(
-            join(messagesPath, 'dist', 'cjs', 'src', 'index.js'),
+            join(messagesPath, "dist", "cjs", "src", "index.js"),
           ).href;
 
           const gherkin = (await import(gherkinUrl)) as GherkinModule;
           const messages = (await import(messagesUrl)) as MessagesModule;
 
-          const rulesDir = join(gplintPath, 'build', 'rules');
+          const rulesDir = join(gplintPath, "build", "rules");
           resolvedPaths = {
             gplintPath,
             rulesDir,
@@ -192,7 +190,7 @@ async function resolveGplintLibrary(documentPath: string): Promise<boolean> {
   if (!libraryResolutionAttempted) {
     libraryResolutionAttempted = true;
     connection.window.showWarningMessage(
-      'GPLint: Could not find gplint in your workspace. Install it with: npm install gplint',
+      "GPLint: Could not find gplint in your workspace. Install it with: npm install gplint",
     );
   }
   return false;
@@ -214,14 +212,14 @@ async function runRules(
     rulesDirs.map(async (rulesDir) => {
       const resolvedDir = resolve(rulesDir);
       const pattern = posix.join(
-        resolvedDir.replace(/\\/g, '/'),
-        '*.?(c|m)@(j|t)s',
+        resolvedDir.replace(/\\/g, "/"),
+        "*.?(c|m)@(j|t)s",
       );
       const result: string[] = [];
       // eslint-disable-next-line no-restricted-syntax
       for await (const entry of glob(pattern, {
         exclude: [
-          posix.join(resolvedDir.replace(/\\/g, '/'), '**/*.d.?(c|m)ts'),
+          posix.join(resolvedDir.replace(/\\/g, "/"), "**/*.d.?(c|m)ts"),
         ],
       })) {
         result.push(entry);
@@ -271,10 +269,10 @@ async function runRules(
 
 async function readConfigFile(filePath: string): Promise<any> {
   try {
-    const content = await fsp.readFile(filePath, 'utf-8');
+    const content = await fsp.readFile(filePath, "utf-8");
     const stripped = content
-      .replace(/\/\/.*$/gm, '')
-      .replace(/\/\*[\s\S]*?\*\//g, '');
+      .replace(/\/\/.*$/gm, "")
+      .replace(/\/\*[\s\S]*?\*\//g, "");
     return JSON.parse(stripped);
   } catch (err) {
     connection.console.warn(`Failed to parse config file ${filePath}: ${err}`);
@@ -283,7 +281,7 @@ async function readConfigFile(filePath: string): Promise<any> {
 }
 
 async function loadConfig(documentDir: string): Promise<any> {
-  const configFileName = globalSettings.configFile || '.gplintrc';
+  const configFileName = globalSettings.configFile || ".gplintrc";
 
   if (configCache.has(documentDir)) {
     return configCache.get(documentDir);
@@ -320,7 +318,7 @@ connection.languages.diagnostics.on(async (params) => {
   connection.console.info(`Diagnostic request for: ${params.textDocument.uri}`);
   const document = documents.get(params.textDocument.uri);
   if (!document) {
-    connection.console.info('Document not found in documente manager.');
+    connection.console.info("Document not found in documente manager.");
     return emptyDiagnosticResult;
   }
 
@@ -329,7 +327,7 @@ connection.languages.diagnostics.on(async (params) => {
   }
 
   const uri = URI.parse(document.uri);
-  if (uri.scheme !== 'file') {
+  if (uri.scheme !== "file") {
     return emptyDiagnosticResult;
   }
 
@@ -337,7 +335,7 @@ connection.languages.diagnostics.on(async (params) => {
   connection.console.info(`Resolving gplint for: ${documentPath}`);
   const resolved = await resolveGplintLibrary(documentPath);
   if (!resolved) {
-    connection.console.warn('GPLint library not resolved. Skipping.');
+    connection.console.warn("GPLint library not resolved. Skipping.");
     return emptyDiagnosticResult;
   }
 
@@ -361,8 +359,9 @@ connection.languages.diagnostics.on(async (params) => {
       };
     }
 
-    const hasEmptyFile = !gherkinData.file
-      || gherkinData.file.lines.every((l: string) => l.trim() === '');
+    const hasEmptyFile =
+      !gherkinData.file ||
+      gherkinData.file.lines.every((l: string) => l.trim() === "");
 
     if (!gherkinData.feature && hasEmptyFile) {
       return emptyDiagnosticResult;
@@ -370,7 +369,8 @@ connection.languages.diagnostics.on(async (params) => {
 
     const documentDir = dirname(documentPath);
     const config = await loadConfig(documentDir);
-    const additionalRulesDirs = globalSettings.rulesdir.length > 0 ? globalSettings.rulesdir : undefined;
+    const additionalRulesDirs =
+      globalSettings.rulesdir.length > 0 ? globalSettings.rulesdir : undefined;
 
     lintCounter += 1;
     const errors = await runRules(
@@ -386,7 +386,7 @@ connection.languages.diagnostics.on(async (params) => {
       items: ruleErrorsToDiagnostics(errors),
     };
   } catch (err: any) {
-    if (err && typeof err.getErrors === 'function') {
+    if (err && typeof err.getErrors === "function") {
       const errors = err.getErrors();
       return {
         kind: DocumentDiagnosticReportKind.Full,
@@ -402,8 +402,8 @@ connection.languages.diagnostics.on(async (params) => {
 connection.onDidChangeWatchedFiles((_params) => {
   configCache.clear();
   resolvedPaths = {
-    gplintPath: '',
-    rulesDir: '',
+    gplintPath: "",
+    rulesDir: "",
     gherkin: null,
     messages: null,
   };
