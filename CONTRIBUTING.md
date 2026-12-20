@@ -61,17 +61,6 @@ The extension is published to two registries:
 
 Both receive the same `.vsix`.
 
-### One-time setup
-
-1. Create the `qaclique` publisher at
-   <https://marketplace.visualstudio.com/manage> and generate a
-   Personal Access Token → repo secret `VSCE_PAT`.
-2. Sign in to <https://open-vsx.org> with GitHub, create the `qaclique`
-   namespace (`npx ovsx create-namespace qaclique -p <token>`) and
-   generate a token → repo secret `OVSX_PAT`.
-3. Optionally install the VSIX locally in a fork (VSCodium, Cursor, or
-   Windsurf) to verify it appears.
-
 ### Publishing a release
 
 1. Update `CHANGELOG.md` and the version in `package.json`.
