@@ -3,7 +3,7 @@
   "displayName": "GPLint",
   "description": "Integrates GPLint Gherkin/Feature linting into Visual Studio Code.",
   "version": "0.0.1",
-  "publisher": "QA Clique",
+  "publisher": "qaclique",
   "license": "ISC",
   "repository": {
     "type": "git",

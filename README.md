@@ -1,8 +1,10 @@
 # vscode-gplint
 
 [![CI](https://github.com/QAclique/vscode-gplint/actions/workflows/ci.yml/badge.svg)](https://github.com/QAclique/vscode-gplint/actions/workflows/ci.yml)
+[![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/qaclique.vscode-gplint?label=VS%20Code%20Marketplace)](https://marketplace.visualstudio.com/items?itemName=qaclique.vscode-gplint)
+[![Open VSX](https://img.shields.io/open-vsx/v/qaclique/vscode-gplint?label=Open%20VSX)](https://open-vsx.org/extension/qaclique/vscode-gplint)
 [![Node](https://img.shields.io/badge/node-24-green)](https://nodejs.org)
-[![VS Code](https://img.shields.io/badge/vscode-%5E1.124.0-blue)](https://code.visualstudio.com)
+[![VS Code](https://img.shields.io/badge/vscode-%5E1.150.0-blue)](https://code.visualstudio.com)
 [![License](https://img.shields.io/badge/license-ISC-blue)](LICENSE)
 
 Integrates [GPLint](https://github.com/qaclique/gplint) Gherkin/Feature linting into Visual Studio Code.
@@ -16,17 +18,24 @@ Integrates [GPLint](https://github.com/qaclique/gplint) Gherkin/Feature linting 
 
 ## Requirements
 
-- VS Code ^1.124.0
+- VS Code ^1.150.0 (or a compatible fork)
 - Node.js 24
 - `gplint` npm package installed in your workspace
 
 ## Install
 
-Install from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=QAclique.vscode-gplint) or run:
+Install from the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=qaclique.vscode-gplint) or run:
 
 ```bash
 ext install qaclique.vscode-gplint
 ```
+
+### VS Code forks
+
+The extension is also published to [Open VSX](https://open-vsx.org/extension/qaclique/vscode-gplint),
+which is the registry used by VSCodium, Cursor, Windsurf/Devin Desktop, Gitpod/Ona,
+Theia, and other VS Code-compatible editors. Install it from your fork's Extensions
+panel (search for "GPLint"), or from the command line with `ovsx`/your fork's CLI.
 
 ## Usage
 
