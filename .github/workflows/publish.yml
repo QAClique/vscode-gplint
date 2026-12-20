@@ -1,11 +1,25 @@
 name: Publish to Marketplace
 
+# NOTE: Gate this on CI passing before enabling automation.
+# Option A (manual, current): run workflow_dispatch only after CI is green on main.
+# Option B (automated, for 1.0.0+): uncomment the workflow_run trigger below.
+#
+# on:
+#   workflow_run:
+#     workflows: ["CI"]
+#     branches: [main]
+#     types:
+#       - completed
+
 on:
   workflow_dispatch:
 
 jobs:
   publish:
+    # Uncomment when automating: only publish if CI completed successfully
+    # if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
