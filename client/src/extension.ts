@@ -5,7 +5,10 @@ import { commands, window, workspace } from 'vscode';
 import { LanguageClient, TransportKind } from 'vscode-languageclient/node';
 
 import type { ExtensionContext, OutputChannel } from 'vscode';
-import type { LanguageClientOptions, ServerOptions } from 'vscode-languageclient/node';
+import type {
+  LanguageClientOptions,
+  ServerOptions,
+} from 'vscode-languageclient/node';
 
 let client: LanguageClient | undefined;
 let outputChannel: OutputChannel;
@@ -15,7 +18,9 @@ export async function activate(context: ExtensionContext): Promise<void> {
   outputChannel.appendLine('GPLint extension activating...');
   outputChannel.appendLine(`Extension path: ${context.extensionPath}`);
 
-  const serverModule = context.asAbsolutePath(join('server', 'out', 'server.js'));
+  const serverModule = context.asAbsolutePath(
+    join('server', 'out', 'server.js'),
+  );
   outputChannel.appendLine(`Server module: ${serverModule}`);
 
   const serverOptions: ServerOptions = {
@@ -71,8 +76,12 @@ export async function activate(context: ExtensionContext): Promise<void> {
     await client.start();
     outputChannel.appendLine('GPLint Language Server started successfully,');
   } catch (err: any) {
-    outputChannel.appendLine(`ERROR: Failed to start GPLint server: ${err?.essage ?? err}`);
-    window.showErrorMessage('GPLint: Failed to start language server. See Output > GPLint.');
+    outputChannel.appendLine(
+      `ERROR: Failed to start GPLint server: ${err?.message ?? err}`,
+    );
+    window.showErrorMessage(
+      'GPLint: Failed to start language server. See Output > GPLint.',
+    );
   }
 }
 
