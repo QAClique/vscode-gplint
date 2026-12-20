@@ -60,12 +60,11 @@ Configure rules in `.gplintrc` at your project root:
 
 ### Settings
 
-| Setting             | Default  | Description                                  |
-| ------------------- | -------- | -------------------------------------------- |
-| `gplint.enable`     | `true`   | Enable or disable the linter                 |
-| `gplint.run`        | `onType` | Run on type or on save                       |
-| `gplint.configFile` | `""`     | Path to `.gplintrc` (auto-searches if empty) |
-| `gplint.rulesdir`   | `[]`     | Additional directories for custom rules      |
+| Setting             | Default | Description                                  |
+| ------------------- | ------- | -------------------------------------------- |
+| `gplint.enable`     | `true`  | Enable or disable the linter                 |
+| `gplint.configFile` | `""`    | Path to `.gplintrc` (auto-searches if empty) |
+| `gplint.rulesdir`   | `[]`    | Additional directories for custom rules      |
 
 ## Development
 

@@ -40,15 +40,6 @@
           "default": true,
           "description": "Enable or disable gplint."
         },
-        "gplint.run": {
-          "type": "string",
-          "enum": [
-            "onType",
-            "onSave"
-          ],
-          "default": "onType",
-          "description": "Run the linter on type (as you edit) or on save."
-        },
         "gplint.configFile": {
           "type": "string",
           "default": "",

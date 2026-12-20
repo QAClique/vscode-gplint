@@ -61,6 +61,38 @@ pure functions (`diagnostics.ts`) and contract tests at the gplint boundary
 - TypeScript: strict mode, `tsc --noEmit` must pass.
 - Line length: 120 chars, 2-space indent.
 
+### ESLint 9 lint gotchas (avoid waste cycles)
+
+`eslint-config-airbnb-extended` (ESLint 9) is strict. These are the patterns
+that repeatedly fail and how to write them correctly the first time:
+
+- **Import ordering (`import-x/order`)**: named imports within a group must be
+  alphabetically sorted, groups need blank lines between them, and there must
+  be no blank line _within_ a group. Relative imports (`./config`, `./diagnostics`)
+  sort before type imports (`import type { ... }`). Use `npm run lint:fix` to
+  auto-reorder, but prefer writing it right.
+- **Interface method signatures**: shorthand `foo(): void` is forbidden in
+  interfaces. Use function-property syntax: `foo: (message: string) => void;`.
+- **`glob` returns an async iterator, not a Promise**: `await glob(...)` fails
+  `@typescript-eslint/await-thenable`. Use `for await (const entry of glob(...))`
+  with an `// eslint-disable-next-line no-restricted-syntax` comment on the
+  `for await` line, or collect results inside an async mapper.
+- **`no-restricted-syntax`**: `for...of` / `for await...of` loops are
+  discouraged. Prefer `.map()` / `.forEach()` / `Promise.all()`. If you must
+  iterate an async iterator, add the disable comment above the loop.
+- **`no-continue`**: `continue` statements are forbidden. Restructure with
+  early `return` inside `.forEach()` callbacks instead.
+- **`any` at module boundaries**: `@typescript-eslint/explicit-module-boundary-types`
+  flags `any` parameters/returns on exported functions. Either type them
+  (`Record<string, unknown>`) or add an `// eslint-disable-next-line` comment
+  above the function/parameter.
+- **`prefer-optional-chain`**: use `paths?.gherkin` instead of `!paths || !paths.gherkin`.
+- **`prefer-nullish-coalescing`**: use `additionalRulesDirs ?? []` instead of
+  `additionalRulesDirs || []`.
+- **`no-console`**: `console.warn`/`console.log` are flagged. Add
+  `// eslint-disable-next-line no-console` above the statement, or route logging
+  through an injected `Logger` callback (as `rule-runner.ts` does).
+
 ## npm scripts
 
 | Script                  | Purpose                                 |

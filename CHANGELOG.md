@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Lint `.feature` files as you type via the LSP diagnostic pull model.
 - Inline diagnostics (red squiggly lines) for Gherkin lint errors.
 - Configuration via `.gplintrc` or VS Code settings (`gplint.enable`,
-  `gplint.run`, `gplint.configFile`, `gplint.rulesdir`).
+  `gplint.configFile`, `gplint.rulesdir`).
 - Custom rule directory support.
 - `GPLint: Restart Server` and `GPLint: Revalidate All Files` commands.
 - Published to both the VS Code Marketplace and Open VSX (for VS Code forks).

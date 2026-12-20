@@ -7,6 +7,7 @@ import {
   getRuleLevel,
   parseErrorsToDiagnostics,
   ruleErrorsToDiagnostics,
+  toLspPosition,
 } from "../diagnostics";
 
 // These are "Tier 1" tests that focus on testing actual functions in the code
@@ -117,5 +118,49 @@ describe("parseErrorsToDiagnostics", () => {
       { source: { location: { line: 1, column: 1 } } },
     ]);
     assert.equal(result[0].message, "Gherkin parse error");
+  });
+});
+
+describe("toLspPosition", () => {
+  it("converts 1-based line/column to 0-based LSP position", () => {
+    const result = toLspPosition(3, 5);
+    assert.equal(result.line, 2);
+    assert.equal(result.character, 4);
+  });
+
+  it("defaults missing line to 1 (→ 0) and missing column to 0 (→ 0)", () => {
+    const result = toLspPosition(undefined, undefined);
+    assert.equal(result.line, 0);
+    assert.equal(result.character, 0);
+  });
+
+  it("clamps negative line and column to 0", () => {
+    const result = toLspPosition(-1, -5);
+    assert.equal(result.line, 0);
+    assert.equal(result.character, 0);
+  });
+
+  it("maps line 1, column 1 to 0, 0", () => {
+    const result = toLspPosition(1, 1);
+    assert.equal(result.line, 0);
+    assert.equal(result.character, 0);
+  });
+
+  it("maps line 10, column 20 to 9, 19", () => {
+    const result = toLspPosition(10, 20);
+    assert.equal(result.line, 9);
+    assert.equal(result.character, 19);
+  });
+
+  it("handles missing line but present column", () => {
+    const result = toLspPosition(undefined, 5);
+    assert.equal(result.line, 0);
+    assert.equal(result.character, 4);
+  });
+
+  it("handles present line but missing column", () => {
+    const result = toLspPosition(5, undefined);
+    assert.equal(result.line, 4);
+    assert.equal(result.character, 0);
   });
 });
