@@ -58,21 +58,28 @@ export function parseErrorsToDiagnostics(parseErrors: any[]): Diagnostic[] {
 }
 
 export function ruleErrorsToDiagnostics(errors: any[]): Diagnostic[] {
-  return errors.map((error) => {
-    const line = Math.max(0, (error.line ?? 1) - 1);
-    const column = Math.max(0, (error.column ?? 1) - 1);
-    const severity =
-      error.level === 1 ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error;
+  return (
+    errors
+      // Drop off rules (level 0) so they aren't mislabeled as errors.
+      .filter((error) => getRuleLevel(error.level) !== 0)
+      .map((error) => {
+        const line = Math.max(0, (error.line ?? 1) - 1);
+        const column = Math.max(0, (error.column ?? 1) - 1);
+        const severity =
+          error.level === 1
+            ? DiagnosticSeverity.Warning
+            : DiagnosticSeverity.Error;
 
-    return {
-      severity,
-      range: {
-        start: { line, character: column },
-        end: { line, character: Number.MAX_SAFE_INTEGER },
-      },
-      message: error.message,
-      source: "gplint",
-      code: error.rule,
-    };
-  });
+        return {
+          severity,
+          range: {
+            start: { line, character: column },
+            end: { line, character: Number.MAX_SAFE_INTEGER },
+          },
+          message: error.message,
+          source: "gplint",
+          code: error.rule,
+        };
+      })
+  );
 }

@@ -44,12 +44,13 @@ CHANGELOG.md         Release notes (Keep a Changelog)
 
 ## Before submitting a PR
 
-1. Run `npm run lint` — must pass with zero errors
-2. Run `npx prettier --check .` — must pass
-3. Run `npm run tsc` — must pass
-4. Run `npm test` — all tests must pass
-5. Run `npm run build` — esbuild must bundle successfully
-6. Run `npm run package` — VSIX packaging must succeed
+1. Run `npm run format` — Prettier formatting first
+2. Run `npm run lint` — must pass with zero errors
+3. Run `npx prettier --check .` — must pass
+4. Run `npm run tsc` — must pass
+5. Run `npm test` — all tests must pass
+6. Run `npm run build` — esbuild must bundle successfully
+7. Run `npm run package` — VSIX packaging must succeed
 
 ## Publishing
 
@@ -65,7 +66,7 @@ Both receive the same `.vsix`.
 
 1. Update `CHANGELOG.md` and the version in `package.json`.
 2. Merge to `main` and tag the release (`vX.Y.Z`) so
-   `release.yml` attaches the `.vsix` to a GitHub Release.
+   `publish.yml` attaches the `.vsix` to a GitHub Release.
 3. Run the **Publish to Marketplace** workflow (`workflow_dispatch`).
    It runs the full gate suite, packages once, and publishes the same
    VSIX to both registries.

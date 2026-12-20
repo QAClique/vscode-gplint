@@ -62,6 +62,7 @@ const configCache = new Map<string, any>();
 
 connection.onInitialize((params) => {
   connection.console.info("GPLint server initializing...");
+  connection.console.info(`Node.js runtime: ${process.versions.node}`);
   if (params.workspaceFolders) {
     workspaceFolders = params.workspaceFolders.map(
       (f) => URI.parse(f.uri).fsPath,

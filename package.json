@@ -10,7 +10,8 @@
     "url": "https://github.com/QAclique/vscode-gplint"
   },
   "engines": {
-    "vscode": "^1.150.0"
+    "vscode": "^1.150.0",
+    "node": ">=24"
   },
   "categories": [
     "Linters"

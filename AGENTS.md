@@ -49,6 +49,13 @@ pure functions (`diagnostics.ts`) and contract tests at the gplint boundary
 
 - **ESLint 9** flat config (`eslint.config.mjs`).
 - Style base: `eslint-config-airbnb-extended` (Airbnb-inspired, ESLint 9 compatible).
+- **Write compliant code on the first pass.** Use double quotes, 2-space indent,
+  trailing commas, and the Airbnb/ESLint 9 style so `npm run lint` passes
+  without fixes. Do not rely on `lint:fix` to clean up after you; that is for
+  exceptional cases only.
+- **Run Prettier before ESLint and tests.** Format first (`npm run format`),
+  then lint and type-check against the formatted code. Prettier changes layout,
+  not logic — settle formatting before verifying behavior.
 - Formatting: **Prettier** owns formatting; ESLint owns logic. Run
   `npm run format` to fix, `npm run lint:fix` to autofix lint + format.
 - TypeScript: strict mode, `tsc --noEmit` must pass.
@@ -70,11 +77,12 @@ pure functions (`diagnostics.ts`) and contract tests at the gplint boundary
 
 ## Before every PR
 
-1. `npm run lint` — zero errors
-2. `npm run tsc` — passes
-3. `npm test` — all tests pass
-4. `npm run build` — esbuild bundles successfully
-5. `npm run format` — if Prettier changed anything, commit those changes too
+1. `npm run format` — Prettier formatting first
+2. `npm run lint` — zero errors
+3. `npm run tsc` — passes
+4. `npm test` — all tests pass
+5. `npm run build` — esbuild bundles successfully
+6. `npm run format` — if Prettier changed anything, commit those changes too
 
 ## Dev workflow
 

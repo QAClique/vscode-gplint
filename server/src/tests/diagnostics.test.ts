@@ -74,6 +74,24 @@ describe("ruleErrorsToDiagnostics", () => {
     ]);
     assert.equal(result[0].range.start.line, 0);
   });
+
+  it("filters out level-0 (off) errors", () => {
+    const result = ruleErrorsToDiagnostics([
+      { message: "err", rule: "r", level: 0 },
+    ]);
+    assert.equal(result.length, 0);
+  });
+
+  it("keeps non-zero levels while filtering level 0", () => {
+    const result = ruleErrorsToDiagnostics([
+      { message: "off", rule: "r1", level: 0 },
+      { message: "warn", rule: "r2", level: 1 },
+      { message: "err", rule: "r3", level: 2 },
+    ]);
+    assert.equal(result.length, 2);
+    assert.equal(result[0].severity, DiagnosticSeverity.Warning);
+    assert.equal(result[1].severity, DiagnosticSeverity.Error);
+  });
 });
 
 describe("parseErrorsToDiagnostics", () => {
