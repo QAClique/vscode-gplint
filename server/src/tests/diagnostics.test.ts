@@ -4,32 +4,36 @@ import { describe, it } from "node:test";
 import { DiagnosticSeverity } from "vscode-languageserver/node";
 
 import {
-  getRuleLevel,
   parseErrorsToDiagnostics,
+  ruleErrorsFromThrown,
   ruleErrorsToDiagnostics,
   toLspPosition,
 } from "../diagnostics";
 
 // These are "Tier 1" tests that focus on testing actual functions in the code
 
-describe("getRuleLevel", () => {
-  const cases: [string, unknown, number][] = [
-    ["off", "off", 0],
-    ["warn", "warn", 1],
-    ["error", "error", 2],
-    ["on", "on", 2],
-    ["null", null, 0],
-    ["unknown string", "unknown", 0],
-    ["numeric 0", 0, 0],
-    ["numeric 1", 1, 1],
-    ["numeric 2", 2, 2],
-    ["array config", ["warn", { some: "config" }], 1],
-  ];
+describe("ruleErrorsFromThrown", () => {
+  it("extracts errors from a gplint error carrying getErrors()", () => {
+    const errors = [{ message: "err", line: 1, rule: "r", level: 2 }];
+    const result = ruleErrorsFromThrown({ getErrors: () => errors });
+    assert.deepEqual(result, errors);
+  });
 
-  cases.forEach(([label, input, expected]) => {
-    it(`maps ${label} to ${expected}`, () => {
-      assert.equal(getRuleLevel(input), expected);
-    });
+  it("returns null when the error has no getErrors()", () => {
+    assert.equal(ruleErrorsFromThrown(new Error("boom")), null);
+  });
+
+  it("returns null for non-object values", () => {
+    assert.equal(ruleErrorsFromThrown(null), null);
+    assert.equal(ruleErrorsFromThrown(undefined), null);
+    assert.equal(ruleErrorsFromThrown("boom"), null);
+  });
+
+  it("returns null when getErrors() does not return an array", () => {
+    assert.equal(
+      ruleErrorsFromThrown({ getErrors: () => "not an array" }),
+      null,
+    );
   });
 });
 

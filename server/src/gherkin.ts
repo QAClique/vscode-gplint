@@ -1,6 +1,15 @@
 import type { Envelope, SourceMediaType } from "@cucumber/messages";
 
 export interface GherkinModule {
+  /**
+   * Generates Gherkin message envelopes for a feature document
+   *
+   * @param data raw feature content
+   * @param uri document path or URI
+   * @param mediaType Gherkin source media type
+   * @param options parser output options and ID generator
+   * @returns generated message envelopes
+   */
   generateMessages: (
     data: string,
     uri: string,
@@ -15,8 +24,17 @@ export interface GherkinModule {
 }
 
 export interface MessagesModule {
+  /** Gherkin source media type constants */
   SourceMediaType: typeof SourceMediaType;
-  IdGenerator: { incrementing: () => () => string };
+  /** Message ID generator factory */
+  IdGenerator: {
+    /**
+     * Creates an ID generator that yields incrementing string IDs
+     *
+     * @returns function that returns a new unique ID string on each call
+     */
+    incrementing: () => () => string;
+  };
 }
 
 export interface GherkinDeps {
@@ -24,6 +42,14 @@ export interface GherkinDeps {
   messages: MessagesModule;
 }
 
+/**
+ * Parses Gherkin feature content into gplint's gherkinData shape and parse errors
+ *
+ * @param content raw feature file text
+ * @param uri document path or URI passed to the Gherkin parser
+ * @param deps resolved @cucumber/gherkin and @cucumber/messages modules
+ * @returns gplint-compatible gherkinData and any Gherkin parse errors
+ */
 export function parseGherkinContent(
   content: string,
   uri: string,

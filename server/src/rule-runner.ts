@@ -2,30 +2,52 @@ import { glob } from "node:fs/promises";
 import { posix, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
-import { getRuleLevel } from "./diagnostics";
+import { getRuleLevel } from "./config";
 
 import type { RuleError } from "./diagnostics";
 
 export type CacheBust = number;
 
 export interface RuleModule {
+  /** Name of the rule, used as the configuration key and diagnostic code */
   name: string;
+  /**
+   * Runs the rule against parsed Gherkin data
+   *
+   * @param gherkinData parsed feature data in gplint's shape
+   * @param config rule-specific configuration object
+   * @returns raw rule errors or mapped RuleError objects
+   */
   run: (
     gherkinData: Record<string, unknown>,
     config: Record<string, unknown>,
   ) => RuleError[] | undefined;
+  /**
+   * Converts a raw rule error into a RuleError with message, rule, and position
+   *
+   * @param error raw error returned by the rule's run()
+   * @returns normalized rule error consumed by diagnostics mapping
+   */
+  buildRuleErrors?: (error: unknown) => RuleError;
 }
 
-export interface RuleRunnerLogger {
-  warn: (message: string) => void;
-}
-
+/**
+ * Discovers and runs all enabled gplint rules against parsed Gherkin data
+ *
+ * Each rule module is imported with a cache-busting query so module-level
+ * state resets between lint runs. Rule crashes are captured as warnings.
+ *
+ * @param gherkinData parsed feature data in gplint's shape
+ * @param configuration rule enablement map keyed by rule name
+ * @param rulesDirs directories to discover rule modules from
+ * @param cacheBust per-lint-run counter appended to rule import URLs
+ * @returns mapped rule errors and warnings for rules that threw
+ */
 export async function runRules(
   gherkinData: Record<string, unknown>,
   configuration: Record<string, unknown>,
   rulesDirs: string[],
   cacheBust: CacheBust,
-  logger: RuleRunnerLogger,
 ): Promise<{ errors: RuleError[]; warnings: string[] }> {
   const fileArrays: string[][] = await Promise.all(
     rulesDirs.map(async (rulesDir) => {
@@ -65,13 +87,16 @@ export async function runRules(
         const ruleErrors = rule.run(gherkinData, subConfig);
         if (Array.isArray(ruleErrors) && ruleErrors.length > 0) {
           ruleErrors.forEach((err) => {
-            errors.push({ level: ruleLevel, ...err });
+            const mapped = rule.buildRuleErrors
+              ? rule.buildRuleErrors(err)
+              : err;
+            errors.push({ level: ruleLevel, ...mapped });
           });
         }
       } catch (err) {
-        const warning = `Rule '${rule.name}' threw: ${err instanceof Error ? err.message : String(err)}`;
-        warnings.push(warning);
-        logger.warn(warning);
+        warnings.push(
+          `Rule '${rule.name}' threw: ${err instanceof Error ? err.message : String(err)}`,
+        );
       }
     }),
   );

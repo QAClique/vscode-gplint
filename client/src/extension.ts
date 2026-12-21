@@ -13,6 +13,12 @@ import type {
 let client: LanguageClient | undefined;
 let outputChannel: OutputChannel;
 
+/**
+ * Activates the GPLint extension and starts the language client
+ *
+ * @param context VS Code extension context
+ * @returns promise that resolves once startup has been attempted
+ */
 export async function activate(context: ExtensionContext): Promise<void> {
   outputChannel = window.createOutputChannel("GPLint");
   outputChannel.appendLine("GPLint extension activating...");
@@ -85,6 +91,11 @@ export async function activate(context: ExtensionContext): Promise<void> {
   }
 }
 
+/**
+ * Stops the GPLint language client when the extension deactivates
+ *
+ * @returns promise that resolves once the client has stopped
+ */
 export async function deactivate(): Promise<void> {
   if (client) {
     await client.stop();

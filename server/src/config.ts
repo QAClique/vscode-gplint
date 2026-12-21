@@ -3,6 +3,40 @@ import { isAbsolute, join } from "node:path";
 
 import { walkUp } from "./resolution";
 
+/**
+ * Gets the numeric gplint rule level from a configuration entry
+ *
+ * @param ruleConfig rule configuration ("off", "warn", "error", number, or [level, options])
+ * @returns numeric level where 0 is off, 1 is warn, and 2 is error
+ */
+export function getRuleLevel(ruleConfig: unknown): number {
+  const level = Array.isArray(ruleConfig) ? ruleConfig[0] : ruleConfig;
+  if (level === null) return 0;
+
+  if (typeof level === "number") return level;
+
+  const levelStr = String(level).toLowerCase();
+  switch (levelStr) {
+    case "off":
+      return 0;
+    case "warn":
+      return 1;
+    case "error":
+    case "on":
+      return 2;
+    default: {
+      const num = Number(level);
+      return Number.isNaN(num) ? 0 : num;
+    }
+  }
+}
+
+/**
+ * Reads and parses a gplint configuration file, stripping comments
+ *
+ * @param filePath absolute path to the configuration file
+ * @returns parsed rule configuration map, or an empty object on failure
+ */
 async function readConfigFile(
   filePath: string,
 ): Promise<Record<string, unknown>> {
@@ -21,6 +55,13 @@ async function readConfigFile(
 
 const configCache = new Map<string, Record<string, unknown>>();
 
+/**
+ * Loads the gplint configuration for a document directory, using the cache when available
+ *
+ * @param documentDir directory containing the feature file
+ * @param configFileName absolute path or file name to search for upward
+ * @returns rule configuration map keyed by rule name
+ */
 export async function loadConfig(
   documentDir: string,
   configFileName: string,
@@ -52,6 +93,9 @@ export async function loadConfig(
   return config;
 }
 
+/**
+ * Clears all cached gplint configurations
+ */
 export function clearConfigCache(): void {
   configCache.clear();
 }

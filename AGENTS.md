@@ -15,9 +15,10 @@ Architecture (see `docs/adr/0001-architecture.md`):
 ```
 VS Code (extension host, client/src/extension.ts)
   → LanguageClient (vscode-languageclient)
-    → LSP server (server/src/server.ts)
-      → gplint + @cucumber/gherkin + @cucumber/messages
-        resolved from the USER's workspace at runtime (not bundled)
+    → LSP adapter (server/src/server.ts)
+      → lintFeature module (server/src/lint-feature.ts)
+        → gplint + @cucumber/gherkin + @cucumber/messages
+          resolved from the USER's workspace at runtime (not bundled)
 ```
 
 ## What we own vs. what we don't own
@@ -31,18 +32,22 @@ user's workspace).
 
 **Consequence:** We do **not** write unit tests for VS Code or for gplint.
 Tests live in `server/src/tests/` and cover only the plugin's own code:
-pure functions (`diagnostics.ts`) and contract tests at the gplint boundary
-(position mapping, source/code tagging).
+pure functions (`diagnostics.ts`, `config.ts`), pipeline integration through `lintFeature()`,
+and contract tests at the gplint boundary (position mapping, source/code tagging).
 
 ## Test pyramid
 
-1. **Unit tests** (base, many): pure functions in `server/src/diagnostics.ts`.
+1. **Unit tests** (base, many): pure functions in `server/src/diagnostics.ts`
+   and `getRuleLevel()` in `server/src/config.ts`.
    Run with `node --test`. Fast, cheap, no mocks.
-2. **Contract tests** (middle, few): at the gplint boundary. Verify that our
+2. **Pipeline tests** (middle): `server/src/tests/lint-feature.test.ts` drives
+   `lintFeature()` through resolution → config → parse → rule-runner →
+   diagnostics against repo fixtures. No LSP connection required.
+3. **Contract tests** (middle, few): at the gplint boundary. Verify that our
    `ruleErrorsToDiagnostics()` correctly maps gplint's reported line numbers
    to 0-based LSP positions, and that `source`/`code`/`severity` are set right.
    Do NOT hardcode gplint's internal line numbers.
-3. **E2E tests** (minimal): none currently. Manual F5 verification in VS Code
+4. **E2E tests** (minimal): none currently. Manual F5 verification in VS Code
    is the E2E gate.
 
 ## Coding standard
@@ -60,6 +65,26 @@ pure functions (`diagnostics.ts`) and contract tests at the gplint boundary
   `npm run format` to fix, `npm run lint:fix` to autofix lint + format.
 - TypeScript: strict mode, `tsc --noEmit` must pass.
 - Line length: 120 chars, 2-space indent.
+
+### JSDoc comments
+
+Every function and method must have a JSDoc comment in this form:
+
+```ts
+/**
+ * Gets name of alert on specified row
+ *
+ * @param row of the alert to open
+ * @returns name of alert
+ */
+```
+
+- Write a short plain-English description of what the function does; the
+  comment is where a specific or vague name is made precise.
+- Include one `@param <name> <description>` line for every parameter.
+- Include `@returns <description>` for every function that returns a value.
+- Applies to exported and internal functions, interface callbacks, and test
+  helper functions.
 
 ### ESLint 9 lint gotchas (avoid waste cycles)
 

@@ -1,5 +1,7 @@
 import { DiagnosticSeverity } from "vscode-languageserver/node";
 
+import { getRuleLevel } from "./config";
+
 import type { Diagnostic } from "vscode-languageserver/node";
 
 export interface RuleError {
@@ -11,11 +13,15 @@ export interface RuleError {
 }
 
 /**
- * Convert gplint's 1-based line/column to a 0-based LSP position.
- * Missing line defaults to 1, missing column defaults to 0;
- * both are clamped to 0 in LSP coordinates. Negatives are clamped to 0.
- * This is the single seam for the 1→0-based conversion that the plugin
- * must get right (ADR 0002).
+ * Converts gplint's 1-based line and column to a 0-based LSP position
+ *
+ * Missing line defaults to 1 and missing column defaults to 0; both are
+ * clamped to 0 in LSP coordinates. This is the single seam for the 1→0
+ * conversion the plugin must get right (ADR 0002).
+ *
+ * @param line gplint's 1-based line number
+ * @param column gplint's 1-based column number
+ * @returns 0-based LSP position
  */
 export function toLspPosition(
   line: number | undefined,
@@ -26,6 +32,12 @@ export function toLspPosition(
   return { line: lspLine, character: lspCharacter };
 }
 
+/**
+ * Builds an LSP range from a start position to the end of its line
+ *
+ * @param position 0-based LSP position where the range starts
+ * @returns LSP range spanning from position to the end of the line
+ */
 function toRange(position: { line: number; character: number }): {
   start: { line: number; character: number };
   end: { line: number; character: number };
@@ -36,28 +48,34 @@ function toRange(position: { line: number; character: number }): {
   };
 }
 
-export function getRuleLevel(ruleConfig: unknown): number {
-  const level = Array.isArray(ruleConfig) ? ruleConfig[0] : ruleConfig;
-  if (level === null) return 0;
-
-  if (typeof level === "number") return level;
-
-  const levelStr = String(level).toLowerCase();
-  switch (levelStr) {
-    case "off":
-      return 0;
-    case "warn":
-      return 1;
-    case "error":
-    case "on":
-      return 2;
-    default: {
-      const num = Number(level);
-      return Number.isNaN(num) ? 0 : num;
-    }
+/**
+ * Normalizes a thrown gplint error into rule error inputs
+ *
+ * Adapter at the gplint seam: gplint can throw errors carrying getErrors().
+ *
+ * @param error value thrown by gplint
+ * @returns rule error inputs for mapping, or null when the value lacks gplint's payload
+ */
+export function ruleErrorsFromThrown(
+  error: unknown,
+): Record<string, unknown>[] | null {
+  if (
+    !error ||
+    typeof (error as { getErrors?: unknown }).getErrors !== "function"
+  ) {
+    return null;
   }
+
+  const errors = (error as { getErrors: () => unknown }).getErrors();
+  return Array.isArray(errors) ? (errors as Record<string, unknown>[]) : null;
 }
 
+/**
+ * Maps Gherkin parse errors to Error-severity LSP diagnostics
+ *
+ * @param parseErrors parse error envelopes emitted by @cucumber/gherkin
+ * @returns LSP diagnostics tagged with code "parse-error"
+ */
 export function parseErrorsToDiagnostics(
   parseErrors: Record<string, unknown>[],
 ): Diagnostic[] {
@@ -80,6 +98,14 @@ export function parseErrorsToDiagnostics(
   });
 }
 
+/**
+ * Maps gplint rule errors to LSP diagnostics with severity, source, and rule code
+ *
+ * Rules configured off (level 0) are dropped so they are not mislabeled as errors.
+ *
+ * @param errors gplint rule errors carrying message, position, rule, and level fields
+ * @returns LSP diagnostics for enabled rules
+ */
 export function ruleErrorsToDiagnostics(
   errors: Record<string, unknown>[],
 ): Diagnostic[] {

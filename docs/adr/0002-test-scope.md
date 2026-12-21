@@ -31,7 +31,8 @@ Two test tiers:
 
 Location: `server/src/tests/diagnostics.test.ts`
 
-Tests `getRuleLevel()`, `parseErrorsToDiagnostics()`, and
+Tests `getRuleLevel()` (in `server/src/tests/config.test.ts`),
+`parseErrorsToDiagnostics()`, `ruleErrorsFromThrown()`, and
 `ruleErrorsToDiagnostics()` with synthetic inputs. These functions have no
 external dependencies and are fully under our control. Target: high coverage
 (lines + branches).

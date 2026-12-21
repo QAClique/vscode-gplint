@@ -4,7 +4,8 @@ import { describe, it } from "node:test";
 
 import { DiagnosticSeverity } from "vscode-languageserver/node";
 
-import { getRuleLevel, ruleErrorsToDiagnostics } from "../diagnostics";
+import { getRuleLevel } from "../config";
+import { ruleErrorsFromThrown, ruleErrorsToDiagnostics } from "../diagnostics";
 
 const repoRoot = resolve(process.cwd());
 const gplintLinterPath = resolve(
@@ -76,6 +77,15 @@ describe("Tier 2 - contract test: gplint error → LSP diagnostic mapping", () =
           ? DiagnosticSeverity.Warning
           : DiagnosticSeverity.Error;
       assert.equal(diags[0].severity, expectedSeverity);
+
+      // gplint's RuleErrors wrapper is the thrown shape our adapter consumes.
+      const errorsModule = (await import(
+        resolve(repoRoot, "node_modules", "gplint", "build", "errors.js")
+      )) as { RuleErrors: new (errors: unknown[]) => Error };
+      const thrown = new errorsModule.RuleErrors([err]);
+      const extracted = ruleErrorsFromThrown(thrown);
+      assert.ok(extracted);
+      assert.deepEqual(ruleErrorsToDiagnostics(extracted), diags);
     });
   });
 });
