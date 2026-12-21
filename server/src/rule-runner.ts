@@ -6,10 +6,14 @@ import { getRuleLevel } from "./diagnostics";
 
 import type { RuleError } from "./diagnostics";
 
+export type CacheBust = number;
+
 export interface RuleModule {
   name: string;
-  run: (gherkinData: any, config: any) => RuleError[] | undefined;
-  buildRuleErrors?: (error: unknown) => RuleError;
+  run: (
+    gherkinData: Record<string, unknown>,
+    config: Record<string, unknown>,
+  ) => RuleError[] | undefined;
 }
 
 export interface RuleRunnerLogger {
@@ -20,20 +24,15 @@ export async function runRules(
   gherkinData: Record<string, unknown>,
   configuration: Record<string, unknown>,
   rulesDirs: string[],
-  cacheBust: number,
+  cacheBust: CacheBust,
   logger: RuleRunnerLogger,
 ): Promise<{ errors: RuleError[]; warnings: string[] }> {
   const fileArrays: string[][] = await Promise.all(
     rulesDirs.map(async (rulesDir) => {
       const resolvedDir = resolve(rulesDir);
-      const pattern = posix.join(
-        resolvedDir.replace(/\\/g, "/"),
-        "*.?(c|m)@(j|t)s",
-      );
-      const exclude = posix.join(
-        resolvedDir.replace(/\\/g, "/"),
-        "**/*.d.?(c|m)ts",
-      );
+      const normalizedDir = resolvedDir.replace(/\\/g, "/");
+      const pattern = posix.join(normalizedDir, "*.?(c|m)@(j|t)s");
+      const exclude = posix.join(normalizedDir, "**/*.d.?(c|m)ts");
       const files: string[] = [];
       // eslint-disable-next-line no-restricted-syntax
       for await (const entry of glob(pattern, { exclude: [exclude] })) {
@@ -43,10 +42,7 @@ export async function runRules(
     }),
   );
 
-  const allFiles: string[] = [];
-  fileArrays.forEach((files) => {
-    files.forEach((file) => allFiles.push(file));
-  });
+  const allFiles: string[] = fileArrays.flat();
 
   const errors: RuleError[] = [];
   const warnings: string[] = [];
@@ -69,14 +65,11 @@ export async function runRules(
         const ruleErrors = rule.run(gherkinData, subConfig);
         if (Array.isArray(ruleErrors) && ruleErrors.length > 0) {
           ruleErrors.forEach((err) => {
-            const mapped: RuleError = rule.buildRuleErrors
-              ? rule.buildRuleErrors(err)
-              : err;
-            errors.push({ level: ruleLevel, ...mapped });
+            errors.push({ level: ruleLevel, ...err });
           });
         }
-      } catch (err: any) {
-        const warning = `Rule '${rule.name}' threw: ${err?.message ?? err}`;
+      } catch (err) {
+        const warning = `Rule '${rule.name}' threw: ${err instanceof Error ? err.message : String(err)}`;
         warnings.push(warning);
         logger.warn(warning);
       }

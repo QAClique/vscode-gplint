@@ -12,9 +12,10 @@ export interface RuleError {
 
 /**
  * Convert gplint's 1-based line/column to a 0-based LSP position.
- * Missing values default to line=1, column=0 (gplint's 1-based convention);
- * negatives are clamped to 0. This is the single seam for the 1→0-based
- * conversion that the plugin must get right (ADR 0002).
+ * Missing line defaults to 1, missing column defaults to 0;
+ * both are clamped to 0 in LSP coordinates. Negatives are clamped to 0.
+ * This is the single seam for the 1→0-based conversion that the plugin
+ * must get right (ADR 0002).
  */
 export function toLspPosition(
   line: number | undefined,
@@ -23,6 +24,16 @@ export function toLspPosition(
   const lspLine = Math.max(0, (line ?? 1) - 1);
   const lspCharacter = Math.max(0, (column ?? 0) - 1);
   return { line: lspLine, character: lspCharacter };
+}
+
+function toRange(position: { line: number; character: number }): {
+  start: { line: number; character: number };
+  end: { line: number; character: number };
+} {
+  return {
+    start: position,
+    end: { line: position.line, character: Number.MAX_SAFE_INTEGER },
+  };
 }
 
 export function getRuleLevel(ruleConfig: unknown): number {
@@ -47,22 +58,21 @@ export function getRuleLevel(ruleConfig: unknown): number {
   }
 }
 
-export function parseErrorsToDiagnostics(parseErrors: any[]): Diagnostic[] {
+export function parseErrorsToDiagnostics(
+  parseErrors: Record<string, unknown>[],
+): Diagnostic[] {
   return parseErrors.map((error) => {
-    const line = error.source?.location?.line ?? 1;
-    const column = error.source?.location?.column ?? 0;
-    const message = error.message ?? "Gherkin parse error";
+    const source = error.source as
+      { location?: { line?: number; column?: number } } | undefined;
+    const line = source?.location?.line ?? 1;
+    const column = source?.location?.column ?? 0;
+    const message =
+      typeof error.message === "string" ? error.message : "Gherkin parse error";
     const position = toLspPosition(line, column);
 
     return {
       severity: DiagnosticSeverity.Error,
-      range: {
-        start: position,
-        end: {
-          line: position.line,
-          character: Number.MAX_SAFE_INTEGER,
-        },
-      },
+      range: toRange(position),
       message,
       source: "gplint",
       code: "parse-error",
@@ -70,27 +80,30 @@ export function parseErrorsToDiagnostics(parseErrors: any[]): Diagnostic[] {
   });
 }
 
-export function ruleErrorsToDiagnostics(errors: any[]): Diagnostic[] {
+export function ruleErrorsToDiagnostics(
+  errors: Record<string, unknown>[],
+): Diagnostic[] {
   return (
     errors
       // Drop off rules (level 0) so they aren't mislabeled as errors.
       .filter((error) => getRuleLevel(error.level) !== 0)
       .map((error) => {
-        const position = toLspPosition(error.line, error.column);
+        const position = toLspPosition(
+          error.line as number | undefined,
+          error.column as number | undefined,
+        );
+        const ruleLevel = getRuleLevel(error.level);
         const severity =
-          error.level === 1
+          ruleLevel === 1
             ? DiagnosticSeverity.Warning
             : DiagnosticSeverity.Error;
 
         return {
           severity,
-          range: {
-            start: position,
-            end: { line: position.line, character: Number.MAX_SAFE_INTEGER },
-          },
-          message: error.message,
+          range: toRange(position),
+          message: typeof error.message === "string" ? error.message : "",
           source: "gplint",
-          code: error.rule,
+          code: typeof error.rule === "string" ? error.rule : undefined,
         };
       })
   );

@@ -55,7 +55,6 @@ export default defineConfig([
     rules: {
       "no-await-in-loop": "off",
       "@stylistic/max-len": ["error", { code: 120, tabWidth: 2 }],
-      "@typescript-eslint/no-explicit-any": "off",
       // `vscode` is provided by the VS Code host at runtime (not an npm package),
       // and this config file itself imports dev-only tooling (eslint, @eslint/*, etc.).
       // Those are all legitimate in a VS Code extension, so disable the

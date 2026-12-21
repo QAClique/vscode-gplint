@@ -1,0 +1,22 @@
+name: Detect gplint external changes
+
+on:
+  schedule:
+    - cron: "0 9 * * 1" # weekly, Monday
+  workflow_dispatch:
+
+jobs:
+  detect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      # Install latest gplint (not pinned) so we detect external changes
+      - run: npm install gplint@latest --no-save
+      - run: npm run lint
+      - run: npm run tsc
+      - run: npm test

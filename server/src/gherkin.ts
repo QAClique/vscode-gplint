@@ -28,7 +28,10 @@ export function parseGherkinContent(
   content: string,
   uri: string,
   deps: GherkinDeps,
-): { gherkinData: any; parseErrors: any[] } {
+): {
+  gherkinData: Record<string, unknown>;
+  parseErrors: Record<string, unknown>[];
+} {
   const { gherkin, messages } = deps;
 
   const envelopes = gherkin.generateMessages(
@@ -43,9 +46,9 @@ export function parseGherkinContent(
     },
   );
 
-  let feature: any;
-  const pickles: any[] = [];
-  const parseErrors: any[] = [];
+  let feature: Record<string, unknown> | undefined;
+  const pickles: Record<string, unknown>[] = [];
+  const parseErrors: Record<string, unknown>[] = [];
 
   envelopes.forEach((envelope: Envelope) => {
     if (envelope.parseError) {

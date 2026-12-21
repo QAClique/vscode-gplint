@@ -38,7 +38,7 @@ const documents = new TextDocuments<TextDocument>(TextDocument);
 let globalSettings: GplintSettings = defaultSettings;
 
 let workspaceFolders: string[] = [];
-let lintCounter = 0;
+let cacheBust = 0;
 
 const emptyDiagnosticResult: FullDocumentDiagnosticReport = {
   kind: DocumentDiagnosticReportKind.Full,
@@ -158,9 +158,9 @@ connection.languages.diagnostics.on(async (params) => {
       };
     }
 
+    const file = gherkinData.file as { lines: string[] } | undefined;
     const hasEmptyFile =
-      !gherkinData.file ||
-      gherkinData.file.lines.every((l: string) => l.trim() === "");
+      !file || file.lines.every((l: string) => l.trim() === "");
 
     if (!gherkinData.feature && hasEmptyFile) {
       return emptyDiagnosticResult;
@@ -174,12 +174,12 @@ connection.languages.diagnostics.on(async (params) => {
 
     const rulesDirs = [paths.rulesDir, ...(additionalRulesDirs ?? [])];
 
-    lintCounter += 1;
+    cacheBust += 1;
     const result = await runRules(
       gherkinData,
       config,
       rulesDirs,
-      lintCounter,
+      cacheBust,
       logger,
     );
 
@@ -190,16 +190,25 @@ connection.languages.diagnostics.on(async (params) => {
       kind: DocumentDiagnosticReportKind.Full,
       items: ruleErrorsToDiagnostics(result.errors),
     };
-  } catch (err: any) {
-    if (err && typeof err.getErrors === "function") {
-      const errors = err.getErrors();
+  } catch (err) {
+    if (
+      err &&
+      typeof (err as { getErrors?: unknown }).getErrors === "function"
+    ) {
+      const errors = (
+        err as {
+          getErrors: () => Record<string, unknown>[];
+        }
+      ).getErrors();
       return {
         kind: DocumentDiagnosticReportKind.Full,
         items: ruleErrorsToDiagnostics(errors),
       };
     }
 
-    connection.console.error(`GPLint validation errors ${err?.message ?? err}`);
+    connection.console.error(
+      `GPLint validation errors ${err instanceof Error ? err.message : String(err)}`,
+    );
     return emptyDiagnosticResult;
   }
 });

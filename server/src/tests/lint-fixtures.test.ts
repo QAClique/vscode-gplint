@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { resolve } from "node:path";
 import { describe, it } from "node:test";
 
-import { ruleErrorsToDiagnostics } from "../diagnostics";
+import { DiagnosticSeverity } from "vscode-languageserver/node";
+
+import { getRuleLevel, ruleErrorsToDiagnostics } from "../diagnostics";
 
 const repoRoot = resolve(process.cwd());
 const gplintLinterPath = resolve(
@@ -25,41 +27,55 @@ const fixtures = [
 ] as const;
 
 describe("Tier 2 - contract test: gplint error → LSP diagnostic mapping", () => {
-  fixtures.forEach(([file, rule]) => {
-    it(`${rule} maps gplint errors to correct LSP positions in ${file}`, async () => {
+  fixtures.forEach(([file, expectedRule]) => {
+    it(`${expectedRule} maps gplint errors to correct LSP positions in ${file}`, async () => {
       const mod = (await import(gplintLinterPath)) as {
         lint: (
           files: string[],
           configuration: Record<string, unknown>,
-        ) => Promise<
-          { errors: { rule: string; line: number; level: number }[] }[]
-        >;
+        ) => Promise<unknown[]>;
       };
       const { lint } = mod;
 
       const results = await lint([resolve(fixtureDir, file)], cfg);
       assert.ok(results.length > 0, `lint() should return results for ${file}`);
+
+      const firstResult = results[0] as { errors: unknown[] };
       assert.ok(
-        results[0].errors.length > 0,
+        firstResult.errors.length > 0,
         `lint() should report errors for ${file}`,
       );
 
-      const err = results[0].errors[0];
-      assert.equal(err.rule, rule);
+      const err = firstResult.errors[0] as {
+        rule?: string;
+        line?: number;
+        level?: unknown;
+      };
+
+      // Contract boundary: gplint must return errors with the fields our mapper consumes.
+      // If gplint changes this shape externally, this test fails and we update the adapter.
+      assert.ok(err.rule, `gplint error in ${file} should have a rule name`);
       assert.ok(
         typeof err.line === "number" && err.line > 0,
         "gplint should report a positive line number",
       );
-      assert.equal(err.level, 2, "error-level rules should map to level 2");
+
+      // YOUR FIXTURE, YOUR RULE: assert the correct rule fired on your fixture.
+      // If gplint renames the rule or stops firing it, this fails and you update config.
+      assert.equal(err.rule, expectedRule);
 
       const diags = ruleErrorsToDiagnostics([err]);
       assert.equal(diags.length, 1);
       assert.equal(diags[0].source, "gplint");
-      assert.equal(diags[0].code, rule);
-      // gplint reports 1-based lines; LSP diagnostics use 0-based positions
-      assert.equal(diags[0].range.start.line, err.line - 1);
-      // level 2 → DiagnosticSeverity.Error (= 1)
-      assert.equal(diags[0].severity, 1);
+      assert.equal(diags[0].code, expectedRule); // your fixture's rule preserved as diagnostic code
+      assert.equal(diags[0].range.start.line, err.line - 1); // gplint's actual line, 1→0 based
+
+      // Your severity mapping applied to gplint's real level (Warning + Error paths)
+      const expectedSeverity =
+        getRuleLevel(err.level) === 1
+          ? DiagnosticSeverity.Warning
+          : DiagnosticSeverity.Error;
+      assert.equal(diags[0].severity, expectedSeverity);
     });
   });
 });

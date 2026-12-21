@@ -3,13 +3,15 @@ import { isAbsolute, join } from "node:path";
 
 import { walkUp } from "./resolution";
 
-async function readConfigFile(filePath: string): Promise<any> {
+async function readConfigFile(
+  filePath: string,
+): Promise<Record<string, unknown>> {
   try {
     const content = await fsp.readFile(filePath, "utf-8");
     const stripped = content
       .replace(/\/\/.*$/gm, "")
       .replace(/\/\*[\s\S]*?\*\//g, "");
-    return JSON.parse(stripped);
+    return (JSON.parse(stripped) ?? {}) as Record<string, unknown>;
   } catch (err) {
     // eslint-disable-next-line no-console
     console.warn(`Failed to parse config file ${filePath}: ${err}`);
@@ -17,17 +19,18 @@ async function readConfigFile(filePath: string): Promise<any> {
   }
 }
 
-const configCache = new Map<string, any>();
+const configCache = new Map<string, Record<string, unknown>>();
 
 export async function loadConfig(
   documentDir: string,
   configFileName: string,
-): Promise<any> {
+): Promise<Record<string, unknown>> {
   if (configCache.has(documentDir)) {
-    return configCache.get(documentDir);
+    const cached = configCache.get(documentDir);
+    if (cached) return cached;
   }
 
-  let config: any = {};
+  let config: Record<string, unknown> = {};
 
   if (isAbsolute(configFileName)) {
     config = await readConfigFile(configFileName);

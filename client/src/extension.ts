@@ -75,9 +75,9 @@ export async function activate(context: ExtensionContext): Promise<void> {
   try {
     await client.start();
     outputChannel.appendLine("GPLint Language Server started successfully,");
-  } catch (err: any) {
+  } catch (err) {
     outputChannel.appendLine(
-      `ERROR: Failed to start GPLint server: ${err?.message ?? err}`,
+      `ERROR: Failed to start GPLint server: ${err instanceof Error ? err.message : String(err)}`,
     );
     window.showErrorMessage(
       "GPLint: Failed to start language server. See Output > GPLint.",
