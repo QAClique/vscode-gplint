@@ -10,6 +10,10 @@ on:
   #   types:
   #     - completed
 
+permissions:
+  contents: read
+  id-token: write
+
 jobs:
   publish:
     # Manual runs always publish; automated workflow_run publishing only
@@ -34,10 +38,13 @@ jobs:
       # Build the VSIX once, then publish that exact artifact to both registries.
       - run: npm run package
       - name: Publish to VS Code Marketplace
-        run: npx vsce publish --packagePath ./*.vsix
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        # Uses GitHub Actions OIDC trusted publishing; no PAT secret needed.
+        run: npx vsce publish --packagePath ./*.vsix --oidc
       - name: Publish to Open VSX (VS Code forks)
+        # Open VSX trusted publishing requires the extension to already have
+        # an active version, so 0.0.1 publishes with OVSX_PAT. Register a
+        # trusted publisher after 0.0.1 and switch to --trusted-publishing
+        # for 1.0.0+.
         run: npx ovsx -p "$OVSX_PAT" publish --packagePath ./*.vsix
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
