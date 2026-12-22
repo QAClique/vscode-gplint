@@ -28,6 +28,20 @@ export interface LintRuntime {
   showWarning?: (message: string) => void;
 }
 
+/**
+ * Creates a LintRuntime from a logger and optional warning callback
+ *
+ * @param logger logger used for pipeline info, warning, and error messages
+ * @param showWarning optional callback to show a warning to the user
+ * @returns LintRuntime wiring the logger and warning callback together
+ */
+export function createLintRuntime(
+  logger: LintLogger,
+  showWarning?: (message: string) => void,
+): LintRuntime {
+  return { logger, showWarning };
+}
+
 export interface LintFeatureInput {
   content: string;
   documentPath: string;

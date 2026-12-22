@@ -10,7 +10,7 @@ import { URI } from "vscode-uri";
 
 import { defaultSettings } from "../../shared/settings";
 import { clearConfigCache } from "./config";
-import { lintFeature } from "./lint-feature";
+import { createLintRuntime, lintFeature } from "./lint-feature";
 import { resetResolution } from "./resolution";
 
 import type {
@@ -106,15 +106,14 @@ connection.languages.diagnostics.on(async (params) => {
       settings: globalSettings,
       workspaceFolders,
     },
-    {
-      logger: {
+    createLintRuntime(
+      {
         info: (message: string) => connection.console.info(message),
         warn: (message: string) => connection.console.warn(message),
         error: (message: string) => connection.console.error(message),
       },
-      showWarning: (message: string) =>
-        connection.window.showWarningMessage(message),
-    },
+      (message: string) => connection.window.showWarningMessage(message),
+    ),
   );
 
   return {

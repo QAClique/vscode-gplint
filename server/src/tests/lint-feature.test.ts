@@ -8,7 +8,7 @@ import { DiagnosticSeverity } from "vscode-languageserver/node";
 
 import { defaultSettings } from "../../../shared/settings";
 import { clearConfigCache } from "../config";
-import { lintFeature } from "../lint-feature";
+import { createLintRuntime, lintFeature } from "../lint-feature";
 import { resetResolution } from "../resolution";
 
 import type { GplintSettings } from "../../../shared/settings";
@@ -39,8 +39,8 @@ function createRuntime(): {
   return {
     logs,
     shownWarnings,
-    runtime: {
-      logger: {
+    runtime: createLintRuntime(
+      {
         info: (message: string) => {
           logs.info.push(message);
         },
@@ -51,10 +51,10 @@ function createRuntime(): {
           logs.error.push(message);
         },
       },
-      showWarning: (message: string) => {
+      (message: string) => {
         shownWarnings.push(message);
       },
-    },
+    ),
   };
 }
 
