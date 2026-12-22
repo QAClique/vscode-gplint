@@ -3,10 +3,15 @@
   "displayName": "GPLint",
   "description": "Integrates GPLint Gherkin/Feature linting into Visual Studio Code.",
   "version": "0.0.1",
-  "publisher": "QA Clique",
-  "License": "MIT",
+  "publisher": "qaclique",
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/QAclique/vscode-gplint"
+  },
   "engines": {
-    "vscode": "^1.120.0"
+    "vscode": "^1.150.0",
+    "node": ">=24"
   },
   "categories": [
     "Linters"
@@ -34,15 +39,6 @@
           "type": "boolean",
           "default": true,
           "description": "Enable or disable gplint."
-        },
-        "gplint.run": {
-          "type": "string",
-          "enum": [
-            "onType",
-            "onSave"
-          ],
-          "default": "onType",
-          "description": "Run the linter on type (as you edit) or on save."
         },
         "gplint.configFile": {
           "type": "string",
@@ -76,26 +72,43 @@
     "vscode:prepublish": "npm run clean && npm run build",
     "build": "node esbuild.mjs",
     "watch": "node esbuild.mjs --watch",
-    "tsc": "tsc -b",
-    "lint": "eslint . --ext .ts,.js,.mjs",
+    "tsc": "tsc --noEmit",
+    "lint": "eslint . --ext .ts,.mjs",
+    "lint:fix": "eslint . --ext .ts,.mjs --fix && prettier --write .",
+    "format": "prettier --write .",
     "clean": "rm -rf client/out server/out",
-    "package": "vsce package"
+    "package": "vsce package",
+    "test": "tsc -p tsconfig.test.json --skipLibCheck && node --test \"server/out-test/**/*.test.js\"",
+    "test:ci": "tsc -p tsconfig.test.json --skipLibCheck && node --test --test-reporter=junit --test-reporter-destination=test-results.xml \"server/out-test/**/*.test.js\"",
+    "test:watch": "tsc -p tsconfig.test.json --skipLibCheck && node --test --watch \"server/out-test/**/*.test.js\"",
+    "test:coverage": "tsc -p tsconfig.test.json --skipLibCheck && node --test --experimental-test-coverage \"server/out-test/**/*.test.js\""
   },
   "devDependencies": {
+    "@cucumber/gherkin": "^42.0.1",
+    "@cucumber/messages": "^34.2.1",
     "@eslint/compat": "^2.1.0",
     "@eslint/js": "^9.39.4",
-    "@types/node": "^25.9.1",
+    "@types/node": "^24.0.0",
+    "@types/vscode": "^1.150.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.4",
-    "eslint-config-airbnb-extended": "^3.1.0",
+    "eslint-config-airbnb-extended": "^3.3.0",
+    "eslint-config-prettier": "^10.2.0",
+    "gplint": "^2.6.2",
+    "ovsx": "^1.5.0",
+    "prettier": "^3.10.3",
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "esbuild": "^0.28.0",
-    "@types/vscode": "^1.120.0",
-    "glob": "^13.0.6",
     "vscode-languageclient": "^9.0.1",
     "vscode-languageserver": "^9.0.1",
     "vscode-languageserver-textdocument": "^1.0.12",
     "vscode-uri": "^3.1.0"
+  },
+  "overrides": {
+    "@vscode/vsce": {
+      "minimatch": "^11.0.19"
+    }
   }
 }

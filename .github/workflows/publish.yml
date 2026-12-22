@@ -1,0 +1,43 @@
+name: Publish to Marketplace
+
+# Manual first release (0.0.1). Once that is proven, enable automatic
+# publishing for 1.0.0+ by uncommenting the workflow_run trigger below.
+on:
+  workflow_dispatch:
+  # workflow_run:
+  #   workflows: ["CI"]
+  #   branches: [main]
+  #   types:
+  #     - completed
+
+jobs:
+  publish:
+    # Manual runs always publish; automated workflow_run publishing only
+    # proceeds when the triggering CI run succeeded.
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      # Run the same gates as CI so a broken commit can't be published.
+      - run: npm run lint
+      - run: npx prettier --check .
+      - run: npm run tsc
+      - run: npm test
+      - run: npm run build
+      - run: npm audit --audit-level=high
+      # Build the VSIX once, then publish that exact artifact to both registries.
+      - run: npm run package
+      - name: Publish to VS Code Marketplace
+        run: npx vsce publish --packagePath ./*.vsix
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      - name: Publish to Open VSX (VS Code forks)
+        run: npx ovsx -p "$OVSX_PAT" publish --packagePath ./*.vsix
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}

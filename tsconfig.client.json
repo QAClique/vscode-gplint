@@ -1,7 +1,0 @@
-{
-	"extends": "./tsconfig.json",
-	"compilerOptions": {
-		"outDir": "./client/out"
-	},
-	"include": ["client/src/**/*.ts", "shared/**/*.ts"]
-}
