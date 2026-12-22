@@ -1,7 +1,8 @@
 name: Publish to Marketplace
 
-# Manual first release (0.0.1). Once that is proven, enable automatic
-# publishing for 1.0.0+ by uncommenting the workflow_run trigger below.
+# Manual bootstrap publishing via workflow_dispatch (see CONTRIBUTING.md).
+# Releases are cut from vX.Y.Z tags, not every merge to main. For 1.0.0+,
+# replace workflow_dispatch with a tag/release trigger (e.g. push.tags: v*).
 on:
   workflow_dispatch:
     inputs:
@@ -13,11 +14,6 @@ on:
           - marketplace
           - openvsx
         default: both
-  # workflow_run:
-  #   workflows: ["CI"]
-  #   branches: [main]
-  #   types:
-  #     - completed
 
 permissions:
   contents: read
@@ -25,9 +21,6 @@ permissions:
 
 jobs:
   publish:
-    # Manual runs always publish; automated workflow_run publishing only
-    # proceeds when the triggering CI run succeeded.
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
 
     steps:
@@ -53,9 +46,9 @@ jobs:
       - name: Publish to Open VSX (VS Code forks)
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.registry == 'both' || inputs.registry == 'openvsx' }}
         # Open VSX trusted publishing requires the extension to already have
-        # an active version, so 0.0.1 publishes with OVSX_PAT. Register a
-        # trusted publisher after 0.0.1 and switch to --trusted-publishing
-        # for 1.0.0+.
+        # an active version, so the first published version uses OVSX_PAT.
+        # After that version is live, register a trusted publisher and switch
+        # to --trusted-publishing.
         run: npx ovsx -p "$OVSX_PAT" publish --packagePath ./*.vsix --skip-duplicate
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
