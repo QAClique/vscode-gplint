@@ -87,7 +87,7 @@
     "@cucumber/gherkin": "^42.0.1",
     "@cucumber/messages": "^34.2.1",
     "@eslint/compat": "^2.1.0",
-    "@eslint/js": "^9.39.4",
+    "@eslint/js": "^9.39.5",
     "@types/node": "^24.0.0",
     "@types/vscode": "^1.150.0",
     "@vscode/vsce": "^4.1.1",
