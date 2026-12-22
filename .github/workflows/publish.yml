@@ -4,6 +4,15 @@ name: Publish to Marketplace
 # publishing for 1.0.0+ by uncommenting the workflow_run trigger below.
 on:
   workflow_dispatch:
+    inputs:
+      registry:
+        description: "Registry to publish to"
+        type: choice
+        options:
+          - both
+          - marketplace
+          - openvsx
+        default: both
   # workflow_run:
   #   workflows: ["CI"]
   #   branches: [main]
@@ -38,13 +47,15 @@ jobs:
       # Build the VSIX once, then publish that exact artifact to both registries.
       - run: npm run package
       - name: Publish to VS Code Marketplace
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.registry == 'both' || inputs.registry == 'marketplace' }}
         # Uses GitHub Actions OIDC trusted publishing; no PAT secret needed.
-        run: npx vsce publish --packagePath ./*.vsix --oidc
+        run: npx vsce publish --packagePath ./*.vsix --oidc --skip-duplicate
       - name: Publish to Open VSX (VS Code forks)
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.registry == 'both' || inputs.registry == 'openvsx' }}
         # Open VSX trusted publishing requires the extension to already have
         # an active version, so 0.0.1 publishes with OVSX_PAT. Register a
         # trusted publisher after 0.0.1 and switch to --trusted-publishing
         # for 1.0.0+.
-        run: npx ovsx -p "$OVSX_PAT" publish --packagePath ./*.vsix
+        run: npx ovsx -p "$OVSX_PAT" publish --packagePath ./*.vsix --skip-duplicate
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
