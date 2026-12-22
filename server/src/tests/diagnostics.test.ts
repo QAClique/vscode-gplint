@@ -73,6 +73,39 @@ describe("ruleErrorsToDiagnostics", () => {
     assert.equal(result[0].code, "my-rule");
   });
 
+  it("starts a diagnostic inside trailing whitespace at the first trailing-whitespace character", () => {
+    const line = "    Given a step with trailing spaces    ";
+    const result = ruleErrorsToDiagnostics(
+      [
+        {
+          message: "Trailing spaces are not allowed",
+          line: 1,
+          column: line.length,
+          rule: "no-trailing-spaces",
+          level: 2,
+        },
+      ],
+      [line],
+    );
+    assert.equal(result[0].range.start.character, line.trimEnd().length);
+  });
+
+  it("leaves positions before trailing whitespace unchanged", () => {
+    const result = ruleErrorsToDiagnostics(
+      [{ message: "err", line: 1, column: 2, rule: "r", level: 2 }],
+      ["Feature: x  "],
+    );
+    assert.equal(result[0].range.start.character, 1);
+  });
+
+  it("leaves positions unchanged when the line has no trailing whitespace", () => {
+    const result = ruleErrorsToDiagnostics(
+      [{ message: "err", line: 1, column: 10, rule: "r", level: 2 }],
+      ["Feature: x"],
+    );
+    assert.equal(result[0].range.start.character, 9);
+  });
+
   it("defaults missing line to 0", () => {
     const result = ruleErrorsToDiagnostics([
       { message: "err", rule: "r", level: 2 },
