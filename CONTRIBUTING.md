@@ -51,6 +51,8 @@ CHANGELOG.md         Release notes (Keep a Changelog)
 5. Run `npm test` — all tests must pass
 6. Run `npm run build` — esbuild must bundle successfully
 7. Run `npm run package` — VSIX packaging must succeed
+8. Add a bullet under `## [Unreleased]` in `CHANGELOG.md` when the change is
+   user-visible (not needed for internal-only or dependency-bump PRs)
 
 ## Publishing
 
@@ -62,15 +64,26 @@ The extension is published to two registries:
 
 Both receive the same `.vsix`.
 
-### Publishing a release
+Releases are cut deliberately, not on every merge. Merging to `main` —
+including Dependabot PRs — does not publish. Minor/patch Dependabot updates
+are grouped per ecosystem and majors stay individual; merge them as they pass
+CI and include them in the next release.
 
-1. Update `CHANGELOG.md` and the version in `package.json`.
-2. Merge to `main` and tag the release (`vX.Y.Z`) so
-   `release.yml` attaches the `.vsix` to a GitHub Release.
-3. Run the **Publish to Marketplace** workflow (`workflow_dispatch`).
-   It runs the full gate suite, packages once, and publishes the same
-   VSIX to both registries.
+### Cutting a release
 
-For `1.0.0` and beyond, uncomment the `workflow_run` trigger in
-`.github/workflows/publish.yml` to publish automatically after CI passes
-on `main`.
+1. Move the `[Unreleased]` entries in `CHANGELOG.md` into a new dated
+   `## [X.Y.Z] - YYYY-MM-DD` section.
+2. Bump the version in `package.json` and `package-lock.json`
+   (`npm version X.Y.Z --no-git-tag-version`) in a release PR, then merge it
+   to `main`.
+3. Tag and push `vX.Y.Z` so `release.yml` runs the gates and attaches the
+   `.vsix` to a GitHub Release.
+4. Publish:
+   - **Current bootstrap:** run the **Publish to Marketplace** workflow
+     (`workflow_dispatch`) with the target `registry` (`both`, `marketplace`,
+     or `openvsx`). It runs the full gate suite, packages once, and publishes
+     the same VSIX.
+   - **From `1.0.0`:** switch `publish.yml` to trigger on `v*` tags or GitHub
+     Releases (for example `on.push.tags: ["v*"]`) so tagging publishes
+     automatically. Do not add a `workflow_run` trigger on CI/`main`: it would
+     publish every merge, including Dependabot PRs.

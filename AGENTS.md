@@ -140,6 +140,25 @@ that repeatedly fail and how to write them correctly the first time:
 4. `npm test` — all tests pass
 5. `npm run build` — esbuild bundles successfully
 6. `npm run format` — if Prettier changed anything, commit those changes too
+7. Update `CHANGELOG.md` under `[Unreleased]` if the PR changes
+   user-visible behavior
+
+## Changelog and releases
+
+- **User-visible changes require a changelog entry in the same PR.** Add a
+  bullet under `## [Unreleased]` in `CHANGELOG.md` for new behavior, fixes,
+  settings, commands, and packaging/listing changes. Internal-only changes
+  (refactors, tests, docs, tooling, formatting) do not need one; dependency
+  bumps only need an entry if they change user-visible behavior.
+- **Do not bump the version in feature, fix, or dependency PRs.** Version bumps
+  happen only in a deliberate release PR that moves `[Unreleased]` entries into
+  a dated `## [X.Y.Z] - YYYY-MM-DD` section and updates `package.json` and
+  `package-lock.json`.
+- **Releases are cut from tags, not merges.** Merging to `main` (including
+  Dependabot PRs) must not publish to the VS Code Marketplace or Open VSX.
+  Publishing is triggered by a `vX.Y.Z` tag / GitHub Release (or manual
+  `workflow_dispatch` during bootstrap), never by `workflow_run` on every CI
+  run on `main`.
 
 ## Dev workflow
 
