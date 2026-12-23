@@ -7,10 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.3] - 2026-12-23
+
 ### Fixed
 
 - `no-trailing-spaces` diagnostics now span the entire trailing-whitespace
   run instead of only the last character.
+
+### Changed
+
+- Updated runtime dependencies: `vscode-languageserver-textdocument` 1.0.16
+  and `vscode-uri` 3.2.0.
+- Updated dev tooling: `@eslint/js` 9.39.5 and `@eslint/compat` 2.1.1.
 
 ## [0.0.2] - 2026-12-22
 
