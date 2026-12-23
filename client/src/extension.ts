@@ -4,14 +4,14 @@ import { join } from "node:path";
 import { commands, window, workspace } from "vscode";
 import { LanguageClient, TransportKind } from "vscode-languageclient/node";
 
-import type { ExtensionContext, OutputChannel } from "vscode";
+import type { ExtensionContext, LogOutputChannel } from "vscode";
 import type {
   LanguageClientOptions,
   ServerOptions,
 } from "vscode-languageclient/node";
 
 let client: LanguageClient | undefined;
-let outputChannel: OutputChannel;
+let outputChannel: LogOutputChannel;
 
 /**
  * Activates the GPLint extension and starts the language client
@@ -20,7 +20,7 @@ let outputChannel: OutputChannel;
  * @returns promise that resolves once startup has been attempted
  */
 export async function activate(context: ExtensionContext): Promise<void> {
-  outputChannel = window.createOutputChannel("GPLint");
+  outputChannel = window.createOutputChannel("GPLint", { log: true });
   outputChannel.appendLine("GPLint extension activating...");
   outputChannel.appendLine(`Extension path: ${context.extensionPath}`);
 
