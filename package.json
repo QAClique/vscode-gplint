@@ -99,7 +99,7 @@
     "gplint": "^2.6.2",
     "ovsx": "^1.5.0",
     "prettier": "^3.10.3",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   },
   "dependencies": {
     "vscode-languageclient": "^9.0.1",
