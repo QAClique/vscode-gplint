@@ -3,8 +3,7 @@
 [![CI](https://github.com/QAclique/vscode-gplint/actions/workflows/ci.yml/badge.svg)](https://github.com/QAclique/vscode-gplint/actions/workflows/ci.yml)
 [![VS Code Marketplace](https://img.shields.io/visual-studio-marketplace/v/qaclique.vscode-gplint?label=VS%20Code%20Marketplace)](https://marketplace.visualstudio.com/items?itemName=qaclique.vscode-gplint)
 [![Open VSX](https://img.shields.io/open-vsx/v/qaclique/vscode-gplint?label=Open%20VSX)](https://open-vsx.org/extension/qaclique/vscode-gplint)
-[![Node](https://img.shields.io/badge/node-24-green)](https://nodejs.org)
-[![VS Code](https://img.shields.io/badge/vscode-%5E1.150.0-blue)](https://code.visualstudio.com)
+[![VS Code](https://img.shields.io/badge/vscode-%5E1.101.0-blue)](https://code.visualstudio.com)
 [![License](https://img.shields.io/badge/license-ISC-blue)](LICENSE)
 
 Integrates [GPLint](https://github.com/gplint/gplint) Gherkin/Feature linting into Visual Studio Code.
@@ -22,9 +21,11 @@ Integrates [GPLint](https://github.com/gplint/gplint) Gherkin/Feature linting in
 
 ## Requirements
 
-- VS Code ^1.150.0 (or a compatible fork)
-- Node.js 24
+- VS Code ^1.101.0 (or a compatible fork)
 - `gplint` npm package installed in your workspace
+
+No separate Node.js installation is required to use the extension; it runs on
+the Node.js runtime built into VS Code.
 
 ## Install
 
@@ -39,7 +40,8 @@ ext install qaclique.vscode-gplint
 The extension is also published to [Open VSX](https://open-vsx.org/extension/qaclique/vscode-gplint),
 which is the registry used by VSCodium, Cursor, Windsurf/Devin Desktop, Gitpod/Ona,
 Theia, and other VS Code-compatible editors. Install it from your fork's Extensions
-panel (search for "GPLint"), or from the command line with `ovsx`/your fork's CLI.
+panel (search for "GPLint"), or from the command line with `ovsx` or your
+fork's CLI.
 
 ## Usage
 
@@ -67,6 +69,8 @@ Configure rules in `.gplintrc` at your project root:
 | `gplint.rulesdir`   | `[]`    | Additional directories for custom rules      |
 
 ## Development
+
+Development requires Node.js 22+ and npm (CI uses Node.js 24).
 
 ```bash
 git clone https://github.com/QAclique/vscode-gplint.git

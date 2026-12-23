@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Lowered the minimum compatible VS Code version to `^1.101.0` so VS Code
+  forks that lag behind upstream (such as VSCodium and Cursor) can install the
+  extension.
+- Corrected the requirements documentation: the extension runs on VS Code's
+  built-in Node.js runtime and does not need a separate Node.js installation.
+  Node.js 22+ is only required for development.
+
 ## [0.0.3] - 2026-12-23
 
 ### Fixed
