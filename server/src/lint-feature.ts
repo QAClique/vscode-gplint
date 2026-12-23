@@ -81,6 +81,7 @@ export async function lintFeature(
 ): Promise<LintResult> {
   const { content, documentPath, settings, workspaceFolders } = input;
   const { logger, showWarning } = runtime;
+  const lines = content.split(/\r?\n/);
 
   if (!settings.enable) {
     return emptyResult();
@@ -148,7 +149,7 @@ export async function lintFeature(
 
     logger.info(`Lint complete: ${result.errors.length} issues found.`);
     return {
-      diagnostics: ruleErrorsToDiagnostics(result.errors),
+      diagnostics: ruleErrorsToDiagnostics(result.errors, lines),
       warnings: result.warnings,
     };
   } catch (err) {

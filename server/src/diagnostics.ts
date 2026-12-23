@@ -33,6 +33,20 @@ export function toLspPosition(
 }
 
 /**
+ * Finds where trailing whitespace begins on a line, if any
+ *
+ * @param line line text to inspect
+ * @returns 0-based index of the first trailing whitespace character, or null when the line has none
+ */
+function trailingWhitespaceStart(line: string | undefined): number | null {
+  if (line === undefined) {
+    return null;
+  }
+  const trimmedLength = line.trimEnd().length;
+  return trimmedLength < line.length ? trimmedLength : null;
+}
+
+/**
  * Builds an LSP range from a start position to the end of its line
  *
  * @param position 0-based LSP position where the range starts
@@ -103,11 +117,17 @@ export function parseErrorsToDiagnostics(
  *
  * Rules configured off (level 0) are dropped so they are not mislabeled as errors.
  *
+ * When a rule points inside trailing whitespace (such as no-trailing-spaces,
+ * which reports the end of the line), the range is widened to start where
+ * the trailing whitespace begins so the squiggle covers the whole run.
+ *
  * @param errors gplint rule errors carrying message, position, rule, and level fields
+ * @param lines document lines, when available, to refine ranges against trailing whitespace
  * @returns LSP diagnostics for enabled rules
  */
 export function ruleErrorsToDiagnostics(
   errors: Record<string, unknown>[],
+  lines?: readonly string[],
 ): Diagnostic[] {
   return (
     errors
@@ -118,6 +138,11 @@ export function ruleErrorsToDiagnostics(
           error.line as number | undefined,
           error.column as number | undefined,
         );
+        const whitespaceStart = trailingWhitespaceStart(lines?.[position.line]);
+        const start =
+          whitespaceStart !== null && position.character >= whitespaceStart
+            ? { line: position.line, character: whitespaceStart }
+            : position;
         const ruleLevel = getRuleLevel(error.level);
         const severity =
           ruleLevel === 1
@@ -126,7 +151,7 @@ export function ruleErrorsToDiagnostics(
 
         return {
           severity,
-          range: toRange(position),
+          range: toRange(start),
           message: typeof error.message === "string" ? error.message : "",
           source: "gplint",
           code: typeof error.rule === "string" ? error.rule : undefined,
