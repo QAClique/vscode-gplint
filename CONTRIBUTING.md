@@ -2,6 +2,10 @@
 
 ## Setup
 
+Development requires Node.js 22+ and npm (CI uses Node.js 24). Users do not
+need a separate Node.js installation; the extension runs on VS Code's built-in
+Node.js runtime.
+
 ```bash
 git clone https://github.com/QAclique/vscode-gplint.git
 cd vscode-gplint

@@ -5,7 +5,7 @@ const watch = process.argv.includes("--watch");
 const clientOptions = {
   bundle: true,
   platform: "node",
-  target: "node24",
+  target: "node22",
   sourcemap: true,
   minify: !watch,
   logLevel: "info",
@@ -18,7 +18,7 @@ const clientOptions = {
 const serverOptions = {
   bundle: true,
   platform: "node",
-  target: "node24",
+  target: "node22",
   sourcemap: true,
   minify: !watch,
   logLevel: "info",
