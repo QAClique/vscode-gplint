@@ -62,7 +62,11 @@ The extension is published to two registries:
 - **Open VSX** (VSCodium, Cursor, Windsurf/Devin, Gitpod/Ona, Theia, etc.) —
   namespace `qaclique`
 
-Both receive the same `.vsix`.
+Both receive the same `.vsix`. Both registries use GitHub Actions OIDC
+trusted publishing, so no long-lived publishing tokens are stored in
+repository secrets. Open VSX requires a trusted publisher registration for
+`qaclique.vscode-gplint` pointing at `QAClique/vscode-gplint`, workflow
+`publish.yml`.
 
 Releases are cut deliberately, not on every merge. Merging to `main` —
 including Dependabot PRs — does not publish. Minor/patch Dependabot updates
