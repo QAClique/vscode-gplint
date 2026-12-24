@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Replaced the retired Shields.io Visual Studio Marketplace README badge with
+  a `vsmarketplacebadges.dev` badge that shows the published version.
+
 ## [0.0.4] - 2026-12-24
 
 ### Fixed
