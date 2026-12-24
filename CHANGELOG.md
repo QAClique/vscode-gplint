@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.4] - 2026-12-24
+
 ### Fixed
 
 - Lowered the minimum compatible VS Code version to `^1.101.0` so VS Code
