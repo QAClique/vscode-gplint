@@ -6,6 +6,8 @@
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    // Explicit types so `node:` prefix imports resolve with @types/node 26.
+    "types": ["node", "vscode"]
   }
 }

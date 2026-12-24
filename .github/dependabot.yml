@@ -13,6 +13,10 @@ updates:
           - minor
           - patch
     ignore:
+      # TypeScript 7 is not supported by typescript-eslint yet, which breaks
+      # the entire ESLint toolchain. Wait until typescript-eslint adds TS 7 support.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
       - dependency-name: "eslint"
         update-types: ["version-update:semver-major"]
       - dependency-name: "@eslint/js"
