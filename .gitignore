@@ -2,6 +2,7 @@ out
 server/out-test
 node_modules
 npm-debug.log
+coverage
 *.vsix
 scrapbook.js
 *.lsif
