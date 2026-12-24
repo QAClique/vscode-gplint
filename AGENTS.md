@@ -120,17 +120,17 @@ that repeatedly fail and how to write them correctly the first time:
 
 ## npm scripts
 
-| Script                  | Purpose                                 |
-| ----------------------- | --------------------------------------- |
-| `npm run build`         | esbuild bundle client + server          |
-| `npm run lint`          | ESLint (must pass, zero errors)         |
-| `npm run lint:fix`      | ESLint --fix + Prettier --write         |
-| `npm run format`        | Prettier --write                        |
-| `npm run tsc`           | TypeScript type-check (must pass)       |
-| `npm test`              | Compile test TS + run `node --test`     |
-| `npm run test:ci`       | JUnit reporter for CI                   |
-| `npm run test:coverage` | Coverage via Node experimental coverage |
-| `npm run package`       | `vsce package` (produces .vsix)         |
+| Script                  | Purpose                                     |
+| ----------------------- | ------------------------------------------- |
+| `npm run build`         | esbuild bundle client + server              |
+| `npm run lint`          | ESLint (must pass, zero errors)             |
+| `npm run lint:fix`      | ESLint --fix + Prettier --write             |
+| `npm run format`        | Prettier --write                            |
+| `npm run tsc`           | TypeScript type-check (must pass)           |
+| `npm test`              | Compile test TS + run `node --test`         |
+| `npm run test:ci`       | JUnit reporter for CI                       |
+| `npm run test:coverage` | Source-mapped coverage via c8 (text + lcov) |
+| `npm run package`       | `vsce package` (produces .vsix)             |
 
 ## Before every PR
 

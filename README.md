@@ -1,6 +1,7 @@
 # vscode-gplint
 
 [![CI](https://github.com/QAclique/vscode-gplint/actions/workflows/ci.yml/badge.svg)](https://github.com/QAclique/vscode-gplint/actions/workflows/ci.yml)
+[![Coverage Status](https://coveralls.io/repos/github/QAClique/vscode-gplint/badge.svg?branch=main)](https://coveralls.io/github/QAClique/vscode-gplint?branch=main)
 [![VS Code Marketplace](https://vsmarketplacebadges.dev/version-short/qaclique.vscode-gplint.svg)](https://marketplace.visualstudio.com/items?itemName=qaclique.vscode-gplint)
 [![Open VSX](https://img.shields.io/open-vsx/v/qaclique/vscode-gplint?label=Open%20VSX)](https://open-vsx.org/extension/qaclique/vscode-gplint)
 [![VS Code](https://img.shields.io/badge/vscode-%5E1.101.0-blue)](https://code.visualstudio.com)

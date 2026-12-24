@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Replaced the retired Shields.io Visual Studio Marketplace README badge with
   a `vsmarketplacebadges.dev` badge that shows the published version.
 
+### Changed
+
+- Added source-mapped coverage reporting to Coveralls and a README coverage
+  badge; `npm run test:coverage` now uses `c8` to produce text and `lcov`
+  reports under `coverage/`.
+
 ## [0.0.4] - 2026-12-24
 
 ### Fixed

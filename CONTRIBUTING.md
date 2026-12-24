@@ -20,6 +20,7 @@ npm install
 - `npm run format` — format with Prettier
 - `npm run tsc` — type-check with TypeScript
 - `npm test` — compile test tsconfig and run unit tests
+- `npm run test:coverage` — run tests with source-mapped coverage (writes `coverage/lcov.info`)
 - `npm run test:watch` — re-run tests on file changes
 - `npm run package` — build the VSIX (`vsce package`)
 - Use `F5` in VS Code to launch a new window with the Extension running in it. Verify it works correctly before submitting any changes.
