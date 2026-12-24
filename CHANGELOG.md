@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Updated runtime dependencies: `vscode-languageclient` 12 and
   `vscode-languageserver` 11.
+- The GPLint output channel is now a VS Code log channel, so its output can
+  be filtered by log level.
 - Updated dev tooling: `@cucumber/gherkin` 43, `@cucumber/messages` 35, and
   `@types/node` 26.
 
