@@ -13,6 +13,9 @@ updates:
           - minor
           - patch
     ignore:
+      # @types/vscode must not be newer than engines.vscode; both stay pinned
+      # to 1.101.0 for compatibility with lagging VS Code forks.
+      - dependency-name: "@types/vscode"
       # TypeScript 7 is not supported by typescript-eslint yet, which breaks
       # the entire ESLint toolchain. Wait until typescript-eslint adds TS 7 support.
       - dependency-name: "typescript"
