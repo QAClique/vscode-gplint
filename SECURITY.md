@@ -2,10 +2,10 @@
 
 ## Supported Versions
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 0.0.x   | :white_check_mark: |
-| < 0.0.x | :x:                |
+| Version        | Supported          |
+| -------------- | ------------------ |
+| Latest release | :white_check_mark: |
+| Older releases | :x:                |
 
 Only the latest release of the GPLint VS Code extension receives security updates. Please keep the extension updated through the Visual Studio Code Marketplace or Open VSX.
 
@@ -29,8 +29,9 @@ Please include as much of the following as you can:
 
 ### What to expect
 
-- We will acknowledge your report within **5 business days**.
-- We will provide an initial assessment within **10 business days**.
+- We will acknowledge your report within **1 business day**.
+- We will provide an initial assessment within **3 business days**.
+- For high-severity issues, we aim to release a fix and publish a security advisory within **7 days** of your report. For lower-severity issues, we aim to do so within **30 days**.
 - We will keep you informed as we investigate and work on a fix.
 - We will credit you in the release notes if you wish (please let us know your preferred name/GitHub handle).
 
@@ -53,7 +54,8 @@ Once a fix is ready, we will:
 
 1. Publish a new version of the extension with the fix
 2. Add a security advisory on GitHub
-3. Credit the reporter (if they wish to be credited)
+
+We will share the draft security advisory with you before publication and agree the disclosure date with you. Please do not disclose the vulnerability publicly until the fixed release and security advisory are published. If we cannot resolve the issue within the timeline above, we will agree an alternative disclosure date with you.
 
 ## Contact
 
