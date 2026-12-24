@@ -29,6 +29,14 @@ jobs:
       - run: npx prettier --check .
       - run: npm run tsc
       - run: npm run test:ci
+      - name: Publish test report
+        uses: mikepenz/action-junit-report@v6
+        if: success() || failure()
+        with:
+          report_paths: test-results.xml
+          check_name: Unit Tests
+          detailed_summary: true
+          include_passed: true
       - run: npm run test:coverage
       - name: Upload coverage to Coveralls
         uses: coverallsapp/github-action@v2
