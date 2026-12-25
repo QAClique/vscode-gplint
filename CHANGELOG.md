@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - GPLint now stops resolving `gplint` and `.gplintrc` at the workspace folder
   boundary instead of walking up to the filesystem root, so modules and
-  configuration outside the trusted workspace are not loaded.
+  configuration outside the trusted workspace are not loaded. An explicit
+  absolute `gplint.configFile` path is still honored.
 - Declared the extension as unsupported in untrusted workspaces, keeping it
   disabled in VS Code Restricted Mode.
 - Excluded `coverage/` reports and `.vsix` artifacts from packaged extensions.

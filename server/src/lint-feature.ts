@@ -8,8 +8,8 @@ import {
 } from "./diagnostics";
 import { parseGherkinContent } from "./gherkin";
 import {
-  findWorkspaceFolder,
   getResolvedPaths,
+  resolveDocumentBoundary,
   resolveGplintLibrary,
 } from "./resolution";
 import { runRules } from "./rule-runner";
@@ -137,8 +137,10 @@ export async function lintFeature(
     }
 
     const documentDir = dirname(resolve(documentPath));
-    const workspaceBoundary =
-      findWorkspaceFolder(documentPath, workspaceFolders) ?? documentDir;
+    const workspaceBoundary = resolveDocumentBoundary(
+      documentPath,
+      workspaceFolders,
+    );
     const configFileName = settings.configFile || ".gplintrc";
     const config = await loadConfig(
       documentDir,

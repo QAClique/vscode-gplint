@@ -66,15 +66,16 @@ const configCache = new Map<string, Record<string, unknown>>();
 export async function loadConfig(
   documentDir: string,
   configFileName: string,
-  boundaryDir: string = documentDir,
+  boundaryDir: string,
 ): Promise<Record<string, unknown>> {
-  if (configCache.has(documentDir)) {
-    const cached = configCache.get(documentDir);
+  const boundary = resolve(boundaryDir);
+  const cacheKey = `${boundary}\0${resolve(documentDir)}`;
+  if (configCache.has(cacheKey)) {
+    const cached = configCache.get(cacheKey);
     if (cached) return cached;
   }
 
   let config: Record<string, unknown> = {};
-  const boundary = resolve(boundaryDir);
 
   if (isAbsolute(configFileName)) {
     config = await readConfigFile(configFileName);
@@ -98,7 +99,7 @@ export async function loadConfig(
     }
   }
 
-  configCache.set(documentDir, config);
+  configCache.set(cacheKey, config);
   return config;
 }
 

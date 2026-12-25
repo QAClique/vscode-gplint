@@ -68,6 +68,12 @@ describe("workspace boundaries", () => {
       await mkdir(nested, { recursive: true });
       await mkdir(join(base, "node_modules", "gplint"), { recursive: true });
 
+      /**
+       * Checks whether node_modules/gplint exists in a directory
+       *
+       * @param dir directory to inspect
+       * @returns true when node_modules/gplint exists directly under dir
+       */
       const hasGplint = async (dir: string): Promise<boolean> => {
         try {
           await access(join(dir, "node_modules", "gplint"));
@@ -103,6 +109,42 @@ describe("workspace boundaries", () => {
       clearConfigCache();
       const found = await loadConfig(nested, ".gplintrc", workspace);
       assert.deepEqual(found, { "inner-rule": "error" });
+    } finally {
+      clearConfigCache();
+      await rm(base, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects relative config names that resolve outside the boundary", async () => {
+    const base = await mkdtemp(join(tmpdir(), "gplint-config-escape-"));
+    try {
+      const workspace = join(base, "workspace");
+      const nested = join(workspace, "features");
+      await mkdir(nested, { recursive: true });
+      await writeFile(join(base, ".gplintrc"), '{ "outer-rule": "error" }');
+      clearConfigCache();
+
+      const config = await loadConfig(nested, "../../.gplintrc", workspace);
+      assert.deepEqual(config, {});
+    } finally {
+      clearConfigCache();
+      await rm(base, { recursive: true, force: true });
+    }
+  });
+
+  it("keys the config cache by boundary directory", async () => {
+    const base = await mkdtemp(join(tmpdir(), "gplint-config-cache-"));
+    try {
+      const workspace = join(base, "workspace");
+      const nested = join(workspace, "features");
+      await mkdir(nested, { recursive: true });
+      await writeFile(join(base, ".gplintrc"), '{ "outer-rule": "error" }');
+      clearConfigCache();
+
+      const scoped = await loadConfig(nested, ".gplintrc", workspace);
+      const wide = await loadConfig(nested, ".gplintrc", base);
+      assert.deepEqual(scoped, {});
+      assert.deepEqual(wide, { "outer-rule": "error" });
     } finally {
       clearConfigCache();
       await rm(base, { recursive: true, force: true });

@@ -19,6 +19,13 @@ export interface ResolvedPaths {
   messages: MessagesModule | null;
 }
 
+interface SearchRoot {
+  /** Directory where the upward search begins */
+  startDir: string;
+  /** Boundary directory the upward search may not leave */
+  stopDir: string;
+}
+
 let resolvedPaths: ResolvedPaths = {
   gplintPath: "",
   rulesDir: "",
@@ -59,6 +66,24 @@ export function findWorkspaceFolder(
     .filter((folder) => isWithinDir(resolvedDocument, folder))
     .sort((a, b) => b.length - a.length);
   return matches[0] ?? null;
+}
+
+/**
+ * Resolves the boundary directory for document-scoped searches
+ *
+ * Uses the deepest workspace folder containing the document, or falls back to
+ * the document's directory when no workspace folder contains it.
+ *
+ * @param documentPath path of the document being linted
+ * @param workspaceFolders workspace folder paths opened in VS Code
+ * @returns boundary directory requiring no upward search beyond it
+ */
+export function resolveDocumentBoundary(
+  documentPath: string,
+  workspaceFolders: string[],
+): string {
+  const documentDir = dirname(resolve(documentPath));
+  return findWorkspaceFolder(documentPath, workspaceFolders) ?? documentDir;
 }
 
 /**
@@ -162,9 +187,11 @@ export async function resolveGplintLibrary(
   }
 
   const documentDir = dirname(resolve(documentPath));
-  const documentBoundary =
-    findWorkspaceFolder(documentPath, workspaceFolders) ?? documentDir;
-  const searchRoots = [
+  const documentBoundary = resolveDocumentBoundary(
+    documentPath,
+    workspaceFolders,
+  );
+  const searchRoots: SearchRoot[] = [
     { startDir: documentDir, stopDir: documentBoundary },
     ...workspaceFolders.map((folder) => ({
       startDir: resolve(folder),
