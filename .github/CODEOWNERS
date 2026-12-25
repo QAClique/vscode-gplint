@@ -1,0 +1,4 @@
+# CI workflow changes can alter what runs in CI and which steps hold
+# publishing permissions. CODEOWNERS itself is covered so the requirement
+# cannot be removed without owner review.
+/.github/ @ianrenauld
