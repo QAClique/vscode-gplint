@@ -24,6 +24,13 @@ export async function activate(context: ExtensionContext): Promise<void> {
   outputChannel.appendLine("GPLint extension activating...");
   outputChannel.appendLine(`Extension path: ${context.extensionPath}`);
 
+  if (!workspace.isTrusted) {
+    outputChannel.appendLine(
+      "Workspace is not trusted. GPLint is disabled until the workspace is trusted.",
+    );
+    return;
+  }
+
   const serverModule = context.asAbsolutePath(
     join("server", "out", "server.js"),
   );

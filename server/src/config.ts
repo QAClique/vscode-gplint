@@ -1,7 +1,7 @@
 import { promises as fsp } from "node:fs";
-import { isAbsolute, join } from "node:path";
+import { isAbsolute, resolve } from "node:path";
 
-import { walkUp } from "./resolution";
+import { isWithinDir, walkUp } from "./resolution";
 
 /**
  * Gets the numeric gplint rule level from a configuration entry
@@ -60,11 +60,13 @@ const configCache = new Map<string, Record<string, unknown>>();
  *
  * @param documentDir directory containing the feature file
  * @param configFileName absolute path or file name to search for upward
+ * @param boundaryDir directory the upward search may not leave
  * @returns rule configuration map keyed by rule name
  */
 export async function loadConfig(
   documentDir: string,
   configFileName: string,
+  boundaryDir: string = documentDir,
 ): Promise<Record<string, unknown>> {
   if (configCache.has(documentDir)) {
     const cached = configCache.get(documentDir);
@@ -72,20 +74,27 @@ export async function loadConfig(
   }
 
   let config: Record<string, unknown> = {};
+  const boundary = resolve(boundaryDir);
 
   if (isAbsolute(configFileName)) {
     config = await readConfigFile(configFileName);
   } else {
-    const found = await walkUp(documentDir, async (dir) => {
-      try {
-        await fsp.access(join(dir, configFileName));
-        return true;
-      } catch {
-        return false;
-      }
-    });
+    const found = await walkUp(
+      documentDir,
+      async (dir) => {
+        const candidate = resolve(dir, configFileName);
+        if (!isWithinDir(candidate, boundary)) return false;
+        try {
+          await fsp.access(candidate);
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      boundary,
+    );
     if (found) {
-      config = await readConfigFile(join(found, configFileName));
+      config = await readConfigFile(resolve(found, configFileName));
     }
   }
 
