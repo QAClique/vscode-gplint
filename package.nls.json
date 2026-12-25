@@ -1,0 +1,3 @@
+{
+  "capabilities.untrustedWorkspaces.description": "GPLint resolves and executes gplint and custom rule modules from the workspace. It is disabled in untrusted workspaces."
+}

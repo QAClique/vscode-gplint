@@ -87,7 +87,7 @@ describe("lintFeature", () => {
         content,
         documentPath: trailingSpacesPath,
         settings: settings(),
-        workspaceFolders: [],
+        workspaceFolders: [repoRoot],
       },
       runtime,
     );
@@ -107,7 +107,7 @@ describe("lintFeature", () => {
         content: "Feature: broken\n  Scenario: s\n    Given x\n  NotAKeyword\n",
         documentPath: trailingSpacesPath,
         settings: settings(),
-        workspaceFolders: [],
+        workspaceFolders: [repoRoot],
       },
       runtime,
     );
@@ -126,7 +126,7 @@ describe("lintFeature", () => {
         content: "  \n\n",
         documentPath: trailingSpacesPath,
         settings: settings(),
-        workspaceFolders: [],
+        workspaceFolders: [repoRoot],
       },
       runtime,
     );
@@ -206,7 +206,7 @@ describe("lintFeature", () => {
           content: "Feature: crash\n  Scenario: s\n    Given x\n",
           documentPath: trailingSpacesPath,
           settings: settings({ configFile: configPath, rulesdir: [rulesDir] }),
-          workspaceFolders: [],
+          workspaceFolders: [repoRoot],
         },
         runtime,
       );

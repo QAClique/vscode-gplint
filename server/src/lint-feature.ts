@@ -1,4 +1,4 @@
-import { dirname } from "node:path";
+import { dirname, resolve } from "node:path";
 
 import { loadConfig } from "./config";
 import {
@@ -7,7 +7,11 @@ import {
   ruleErrorsToDiagnostics,
 } from "./diagnostics";
 import { parseGherkinContent } from "./gherkin";
-import { getResolvedPaths, resolveGplintLibrary } from "./resolution";
+import {
+  getResolvedPaths,
+  resolveDocumentBoundary,
+  resolveGplintLibrary,
+} from "./resolution";
 import { runRules } from "./rule-runner";
 
 import type { Diagnostic } from "vscode-languageserver/node";
@@ -132,9 +136,17 @@ export async function lintFeature(
       return emptyResult();
     }
 
-    const documentDir = dirname(documentPath);
+    const documentDir = dirname(resolve(documentPath));
+    const workspaceBoundary = resolveDocumentBoundary(
+      documentPath,
+      workspaceFolders,
+    );
     const configFileName = settings.configFile || ".gplintrc";
-    const config = await loadConfig(documentDir, configFileName);
+    const config = await loadConfig(
+      documentDir,
+      configFileName,
+      workspaceBoundary,
+    );
     const additionalRulesDirs =
       settings.rulesdir.length > 0 ? settings.rulesdir : undefined;
 

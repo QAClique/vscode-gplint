@@ -1,6 +1,6 @@
 import { promises as fsp } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import type { GherkinModule, MessagesModule } from "./gherkin";
@@ -19,6 +19,13 @@ export interface ResolvedPaths {
   messages: MessagesModule | null;
 }
 
+interface SearchRoot {
+  /** Directory where the upward search begins */
+  startDir: string;
+  /** Boundary directory the upward search may not leave */
+  stopDir: string;
+}
+
 let resolvedPaths: ResolvedPaths = {
   gplintPath: "",
   rulesDir: "",
@@ -28,19 +35,78 @@ let resolvedPaths: ResolvedPaths = {
 let libraryResolutionAttempted = false;
 
 /**
+ * Checks whether a path is inside a directory or equal to it
+ *
+ * @param childPath path to test
+ * @param parentDir directory that may contain the path
+ * @returns true when childPath is inside parentDir or equal to it
+ */
+export function isWithinDir(childPath: string, parentDir: string): boolean {
+  const rel = relative(resolve(parentDir), resolve(childPath));
+  return (
+    rel === "" ||
+    (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel))
+  );
+}
+
+/**
+ * Finds the deepest workspace folder containing a document
+ *
+ * @param documentPath path of the document being linted
+ * @param workspaceFolders workspace folder paths opened in VS Code
+ * @returns deepest containing workspace folder, or null when none contains the document
+ */
+export function findWorkspaceFolder(
+  documentPath: string,
+  workspaceFolders: string[],
+): string | null {
+  const resolvedDocument = resolve(documentPath);
+  const matches = workspaceFolders
+    .map((folder) => resolve(folder))
+    .filter((folder) => isWithinDir(resolvedDocument, folder))
+    .sort((a, b) => b.length - a.length);
+  return matches[0] ?? null;
+}
+
+/**
+ * Resolves the boundary directory for document-scoped searches
+ *
+ * Uses the deepest workspace folder containing the document, or falls back to
+ * the document's directory when no workspace folder contains it.
+ *
+ * @param documentPath path of the document being linted
+ * @param workspaceFolders workspace folder paths opened in VS Code
+ * @returns boundary directory requiring no upward search beyond it
+ */
+export function resolveDocumentBoundary(
+  documentPath: string,
+  workspaceFolders: string[],
+): string {
+  const documentDir = dirname(resolve(documentPath));
+  return findWorkspaceFolder(documentPath, workspaceFolders) ?? documentDir;
+}
+
+/**
  * Walks from a directory toward the filesystem root until a predicate matches
  *
  * @param startDir directory where the upward search begins
  * @param predicate async check called with each candidate directory
+ * @param stopDir optional boundary directory; traversal stops after checking it
  * @returns first directory matching the predicate, or null if none match
  */
 async function walkUp(
   startDir: string,
   predicate: (dir: string) => Promise<boolean>,
+  stopDir?: string,
 ): Promise<string | null> {
-  let dir = startDir;
+  const start = resolve(startDir);
+  const stop = stopDir === undefined ? null : resolve(stopDir);
+  if (stop !== null && !isWithinDir(start, stop)) return null;
+
+  let dir = start;
   while (true) {
     if (await predicate(dir)) return dir;
+    if (stop !== null && dir === stop) break;
     const parent = dirname(dir);
     if (parent === dir) break;
     dir = parent;
@@ -53,20 +119,26 @@ async function walkUp(
  *
  * @param startDir directory where the upward search begins
  * @param moduleName npm package name to locate in node_modules
+ * @param stopDir boundary directory the upward search may not leave
  * @returns absolute package directory path, or null when the package is not installed
  */
 async function findModulePath(
   startDir: string,
   moduleName: string,
+  stopDir: string,
 ): Promise<string | null> {
-  const found = await walkUp(startDir, async (dir) => {
-    try {
-      await fsp.access(join(dir, "node_modules", moduleName));
-      return true;
-    } catch {
-      return false;
-    }
-  });
+  const found = await walkUp(
+    startDir,
+    async (dir) => {
+      try {
+        await fsp.access(join(dir, "node_modules", moduleName));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    stopDir,
+  );
   return found ? join(found, "node_modules", moduleName) : null;
 }
 
@@ -94,7 +166,9 @@ function resolveCucumberEntries(
  * Resolves gplint and its Cucumber dependencies from the user's workspace and loads them
  *
  * Resolution is cached for the server lifetime; the search covers the document
- * directory and then each workspace folder.
+ * directory and then each workspace folder, and never walks above the
+ * containing workspace folder (or the document directory when no workspace
+ * folder contains it).
  *
  * @param documentPath path of the feature file being linted
  * @param workspaceFolders workspace folder paths opened in VS Code
@@ -112,18 +186,29 @@ export async function resolveGplintLibrary(
     return true;
   }
 
-  const searchDirs = [dirname(documentPath), ...workspaceFolders];
+  const documentDir = dirname(resolve(documentPath));
+  const documentBoundary = resolveDocumentBoundary(
+    documentPath,
+    workspaceFolders,
+  );
+  const searchRoots: SearchRoot[] = [
+    { startDir: documentDir, stopDir: documentBoundary },
+    ...workspaceFolders.map((folder) => ({
+      startDir: resolve(folder),
+      stopDir: resolve(folder),
+    })),
+  ];
 
   // eslint-disable-next-line no-restricted-syntax
-  for (const dir of searchDirs) {
+  for (const { startDir, stopDir } of searchRoots) {
     try {
-      const gplintPath = await findModulePath(dir, "gplint");
+      const gplintPath = await findModulePath(startDir, "gplint", stopDir);
       if (gplintPath) {
         const entries = resolveCucumberEntries(gplintPath);
 
         if (!entries) {
           logger.warn(
-            `Found gplint but missing @cucumber dependencies in ${dir}`,
+            `Found gplint but missing @cucumber dependencies in ${startDir}`,
           );
         } else {
           const gherkinUrl = pathToFileURL(entries.gherkinEntry).href;
@@ -145,7 +230,7 @@ export async function resolveGplintLibrary(
         }
       }
     } catch (err) {
-      logger.warn(`Failed to load gplint from ${dir}: ${err}`);
+      logger.warn(`Failed to load gplint from ${startDir}: ${err}`);
     }
   }
 
