@@ -7,7 +7,7 @@ this file first.
 ## What this plugin does
 
 It is a VS Code language-client extension that runs the [gplint](https://github.com/gplint/gplint)
-Gherkin linter on every change to `.feature` / `.gherkin` / `.cucumber` files and
+Gherkin linter on every change to `.feature` files and
 shows linting errors as red squiggly lines via the LSP diagnostic pull model.
 
 Architecture (see `docs/adr/0001-architecture.md`):

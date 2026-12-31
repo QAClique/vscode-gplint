@@ -4,7 +4,7 @@ Canonical terms for the GPLint VS Code extension. Implementation-free.
 
 ## Terms
 
-- **feature file** — a `.feature`, `.gherkin`, or `.cucumber` source document that gplint lints.
+- **feature file** — a `.feature` source document that gplint lints.
 - **gplint** — the external Gherkin linter npm package. Resolved from the user's workspace at runtime; not bundled, not versioned by this plugin.
 - **rule** — a single gplint rule file in `build/rules`, exporting `name` and `run(gherkinData, config) -> RuleError[]`.
 - **RuleError** — the object a rule reports: `{ message, line?, column?, rule?, ... }`. Line/column are gplint's 1-based positions.
