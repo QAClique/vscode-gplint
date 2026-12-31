@@ -26,8 +26,9 @@ npm install
 - Use `F5` in VS Code to launch a new window with the Extension running in it. Verify it works correctly before submitting any changes.
 
 See [AGENTS.md](AGENTS.md) for the testing philosophy (what we test and
-what we deliberately do not test) and [docs/adr](docs/adr) for architecture
-decisions.
+what we deliberately do not test), [TESTING.md](TESTING.md) for the manual
+release verification checklist (VS Code activation behavior we cannot
+automate), and [docs/adr](docs/adr) for architecture decisions.
 
 ## Project structure
 
@@ -45,6 +46,7 @@ shared/              Shared types between client and server
 docs/adr/            Architecture decision records
 AGENTS.md            Directives for AI agents working on this repo
 CHANGELOG.md         Release notes (Keep a Changelog)
+TESTING.md           Manual release verification checklist
 ```
 
 ## Before submitting a PR
@@ -56,7 +58,9 @@ CHANGELOG.md         Release notes (Keep a Changelog)
 5. Run `npm test` — all tests must pass
 6. Run `npm run build` — esbuild must bundle successfully
 7. Run `npm run package` — VSIX packaging must succeed
-8. Add a bullet under `## [Unreleased]` in `CHANGELOG.md` when the change is
+8. Run `F5` in VS Code and verify `.feature`, `.gherkin`, and `.cucumber` files
+   produce red squiggly lines per [TESTING.md](TESTING.md)
+9. Add a bullet under `## [Unreleased]` in `CHANGELOG.md` when the change is
    user-visible (not needed for internal-only or dependency-bump PRs)
 
 ## Publishing

@@ -51,6 +51,8 @@ export async function activate(context: ExtensionContext): Promise<void> {
       { scheme: "file", language: "feature" },
       { scheme: "file", language: "cucumber" },
       { scheme: "file", pattern: "**/*.feature" },
+      { scheme: "file", pattern: "**/*.gherkin" },
+      { scheme: "file", pattern: "**/*.cucumber" },
     ],
     synchronize: {
       fileEvents: workspace.createFileSystemWatcher("**/.gplintrc"),
