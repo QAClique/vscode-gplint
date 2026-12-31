@@ -17,6 +17,11 @@ import type { LintRuntime } from "../lint-feature";
 const repoRoot = resolve(process.cwd());
 const fixtureDir = resolve(repoRoot, "server", "src", "tests", "fixtures");
 const trailingSpacesPath = resolve(fixtureDir, "TrailingSpaces.feature");
+const trailingSpacesGherkinPath = resolve(fixtureDir, "TrailingSpaces.gherkin");
+const trailingSpacesCucumberPath = resolve(
+  fixtureDir,
+  "TrailingSpaces.cucumber",
+);
 
 interface Logs {
   info: string[];
@@ -86,6 +91,73 @@ describe("lintFeature", () => {
       {
         content,
         documentPath: trailingSpacesPath,
+        settings: settings(),
+        workspaceFolders: [repoRoot],
+      },
+      runtime,
+    );
+
+    assert.ok(result.diagnostics.length > 0);
+    assert.equal(result.diagnostics[0].source, "gplint");
+    assert.equal(result.diagnostics[0].code, "no-trailing-spaces");
+    assert.equal(result.diagnostics[0].severity, DiagnosticSeverity.Error);
+    assert.deepEqual(result.warnings, []);
+  });
+
+  it("maps gplint rule errors to diagnostics for .gherkin files", async () => {
+    const content = await readFile(trailingSpacesGherkinPath, "utf-8");
+    const { runtime } = createRuntime();
+
+    const result = await lintFeature(
+      {
+        content,
+        documentPath: trailingSpacesGherkinPath,
+        settings: settings(),
+        workspaceFolders: [repoRoot],
+      },
+      runtime,
+    );
+
+    assert.ok(result.diagnostics.length > 0);
+    assert.equal(result.diagnostics[0].source, "gplint");
+    assert.equal(result.diagnostics[0].code, "no-trailing-spaces");
+    assert.equal(result.diagnostics[0].severity, DiagnosticSeverity.Error);
+    assert.deepEqual(result.warnings, []);
+  });
+
+  it("maps gplint rule errors to diagnostics for .cucumber files", async () => {
+    const content = await readFile(trailingSpacesCucumberPath, "utf-8");
+    const { runtime } = createRuntime();
+
+    const result = await lintFeature(
+      {
+        content,
+        documentPath: trailingSpacesCucumberPath,
+        settings: settings(),
+        workspaceFolders: [repoRoot],
+      },
+      runtime,
+    );
+
+    assert.ok(result.diagnostics.length > 0);
+    assert.equal(result.diagnostics[0].source, "gplint");
+    assert.equal(result.diagnostics[0].code, "no-trailing-spaces");
+    assert.equal(result.diagnostics[0].severity, DiagnosticSeverity.Error);
+    assert.deepEqual(result.warnings, []);
+  });
+
+  it("maps gplint rule errors to diagnostics for uppercase .GHERKIN extension", async () => {
+    const content = await readFile(trailingSpacesGherkinPath, "utf-8");
+    const { runtime } = createRuntime();
+    const upperPath = trailingSpacesGherkinPath.replace(
+      /\.gherkin$/,
+      ".GHERKIN",
+    );
+
+    const result = await lintFeature(
+      {
+        content,
+        documentPath: upperPath,
         settings: settings(),
         workspaceFolders: [repoRoot],
       },

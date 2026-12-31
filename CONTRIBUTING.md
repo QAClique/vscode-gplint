@@ -46,6 +46,7 @@ shared/              Shared types between client and server
 docs/adr/            Architecture decision records
 AGENTS.md            Directives for AI agents working on this repo
 CHANGELOG.md         Release notes (Keep a Changelog)
+TESTING.md           Manual release verification checklist
 ```
 
 ## Before submitting a PR

@@ -15,7 +15,7 @@ Integrates [GPLint](https://github.com/gplint/gplint) Gherkin/Feature linting in
 
 ## Features
 
-- Lints `.feature` files as you type
+- Lints `.feature`, `.gherkin`, and `.cucumber` files as you type
 - Diagnostics shown inline in the editor
 - Configurable via `.gplintrc` or VS Code settings
 - Custom rule support
@@ -46,7 +46,7 @@ fork's CLI.
 
 ## Usage
 
-Once installed, the extension automatically activates when you open `.feature` files. Install `gplint` in your workspace:
+Once installed, the extension automatically activates when you open `.feature`, `.gherkin`, or `.cucumber` files. Install `gplint` in your workspace:
 
 ```bash
 npm install gplint

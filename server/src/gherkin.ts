@@ -67,7 +67,7 @@ export function parseGherkinContent(
   const parserUri =
     uri.endsWith(".feature") || uri.endsWith(".md")
       ? uri
-      : uri.replace(/\.(gherkin|cucumber)$/, ".feature");
+      : uri.replace(/\.(gherkin|cucumber)$/i, ".feature");
 
   const envelopes = gherkin.generateMessages(
     content,
@@ -99,7 +99,7 @@ export function parseGherkinContent(
 
   const eol = content.includes("\r\n") ? "\r\n" : "\n";
   const file = {
-    relativePath: uri,
+    relativePath: parserUri,
     lines: content.split(eol),
     EOL: eol,
   };
