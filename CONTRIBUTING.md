@@ -29,6 +29,13 @@ See [AGENTS.md](AGENTS.md) for the testing philosophy (what we test and
 what we deliberately do not test) and [docs/adr](docs/adr) for architecture
 decisions.
 
+## Branching
+
+- Do not commit directly to `main`; work on a feature branch and open a pull request.
+- Suggested branch naming for feature branches:
+  `issue-<ticket-number>-<short-description>` (e.g., `issue-40-add-gherkin-cucumber-support`).
+  This is a suggestion, not enforced automatically.
+
 ## Project structure
 
 ```text

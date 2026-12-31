@@ -170,21 +170,12 @@ that repeatedly fail and how to write them correctly the first time:
 
 ## Git and branch workflow
 
-- You are authenticated to GitHub via the `gh` CLI. Use `gh pr create`, `gh issue
-  create`, `gh pr list`, `gh issue list`, etc. instead of asking the user to create
-  PRs or issues through the web UI. Check `gh auth status` if needed.
-- Never commit directly to `main`. All development must happen on feature branches.
-- Branch naming convention: `issue-<ticket-number>-<short-description>` (e.g.,
-  `issue-40-add-gherkin-cucumber-support`). Follow the third option with ticket
-  numbers from https://dev.to/jps27cse/github-branching-name-best-practices-49ei.
-- Create a branch for each task, implement, test, push, then let the user open a PR.
-
-## Only implement when explicitly asked
-
-- Never write code, modify files, create PRs, or open issues unless the user has
-  explicitly asked you to implement.
-- Always present a plan first and wait for the user to confirm before making changes.
-- If in doubt, ask. Do not volunteer implementation.
+- Never commit directly to `main`. All development must happen on feature
+  branches; open a pull request for review.
+- Suggested branch naming for feature branches:
+  `issue-<ticket-number>-<short-description>` (e.g., `issue-40-add-gherkin-cucumber-support`).
+  This is a suggestion, not enforced automatically; see
+  [CONTRIBUTING.md](CONTRIBUTING.md) for the contributor workflow.
 
 ## What AI agents must NOT do
 
