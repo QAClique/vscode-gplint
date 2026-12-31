@@ -173,9 +173,13 @@ that repeatedly fail and how to write them correctly the first time:
 - Never commit directly to `main`. All development must happen on feature
   branches; open a pull request for review.
 - Suggested branch naming for feature branches:
-  `issue-<ticket-number>-<short-description>` (e.g., `issue-40-add-gherkin-cucumber-support`).
-  This is a suggestion, not enforced automatically; see
-  [CONTRIBUTING.md](CONTRIBUTING.md) for the contributor workflow.
+  `<prefix>/ISSUE-<ticket-number>-<short-description>` with a purpose prefix such as
+  `feature/`, `bugfix/`, `hotfix/`, `doc/`, or `refactor/` (e.g.,
+  `feature/ISSUE-40-add-gherkin-cucumber-support`). This follows option 3
+  ("Incorporate Ticket Numbers or Identifiers") of
+  https://dev.to/jps27cse/github-branching-name-best-practices-49ei. It is a
+  suggestion, not enforced automatically; see [CONTRIBUTING.md](CONTRIBUTING.md)
+  for the contributor workflow.
 
 ## What AI agents must NOT do
 

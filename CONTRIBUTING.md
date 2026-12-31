@@ -33,8 +33,11 @@ decisions.
 
 - Do not commit directly to `main`; work on a feature branch and open a pull request.
 - Suggested branch naming for feature branches:
-  `issue-<ticket-number>-<short-description>` (e.g., `issue-40-add-gherkin-cucumber-support`).
-  This is a suggestion, not enforced automatically.
+  `<prefix>/ISSUE-<ticket-number>-<short-description>`, with a purpose prefix such as `feature/`,
+  `bugfix/`, `hotfix/`, `doc/`, or `refactor/` (e.g.,
+  `feature/ISSUE-40-add-gherkin-cucumber-support`). This follows option 3 ("Incorporate Ticket Numbers
+  or Identifiers") of https://dev.to/jps27cse/github-branching-name-best-practices-49ei. It is a
+  suggestion, not enforced automatically.
 
 ## Project structure
 
