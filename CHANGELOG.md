@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added linting support for `.gherkin` and `.cucumber` file extensions, in
+  addition to `.feature` files. Red squiggly lines now appear for Gherkin
+  diagnostics in those file types as you type.
+
 ## [0.0.5] - 2026-12-25
 
 ### Security

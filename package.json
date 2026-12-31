@@ -33,7 +33,9 @@
     "onLanguage:gherkin",
     "onLanguage:feature",
     "onLanguage:cucumber",
-    "workspaceContains:**/*.feature"
+    "workspaceContains:**/*.feature",
+    "workspaceContains:**/*.gherkin",
+    "workspaceContains:**/*.cucumber"
   ],
   "main": "./client/out/extension.js",
   "contributes": {
@@ -71,6 +73,20 @@
         "command": "gplint.revalidate",
         "title": "Revalidate All Files",
         "category": "GPLint"
+      }
+    ],
+    "languages": [
+      {
+        "id": "gherkin",
+        "extensions": [
+          ".gherkin"
+        ]
+      },
+      {
+        "id": "cucumber",
+        "extensions": [
+          ".cucumber"
+        ]
       }
     ]
   },

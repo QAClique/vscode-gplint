@@ -60,9 +60,18 @@ export function parseGherkinContent(
 } {
   const { gherkin, messages } = deps;
 
+  // @cucumber/gherkin requires the URI to end with .feature or .md
+  // (see makeSourceEnvelope in @cucumber/gherkin). For .gherkin/.cucumber
+  // documents we pass a .feature URI to the parser so it accepts the content,
+  // while keeping the real document path for file.relativePath and diagnostics.
+  const parserUri =
+    uri.endsWith(".feature") || uri.endsWith(".md")
+      ? uri
+      : uri.replace(/\.(gherkin|cucumber)$/, ".feature");
+
   const envelopes = gherkin.generateMessages(
     content,
-    uri,
+    parserUri,
     messages.SourceMediaType.TEXT_X_CUCUMBER_GHERKIN_PLAIN,
     {
       includeGherkinDocument: true,
