@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.0.6] - 2027-01-01
+
+### Security
+
+- Updated bundled `minimatch` to 11.0.33 and `@isaacs/nonrecursive-glob-match`
+  to 1.1.15 (via `vscode-languageclient`), fixing DFA cache eviction bypass
+  (GHSA-69rp-mmxg-f33g / CVE-2026-162208) and superlinear compile-time CPU DoS
+  (GHSA-p9q2-3w37-w9wr / CVE-2026-162207).
+
 ## [0.0.5] - 2026-12-25
 
 ### Security
