@@ -4,6 +4,14 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: saturday
+      time: "09:00"
+      timezone: America/Toronto
+    # Wait 3 days after a release before proposing version updates, giving
+    # maintainers and the community time to catch compromised or broken
+    # releases. Security updates bypass cooldown and still open immediately.
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 10
     labels:
       - dependencies
@@ -30,6 +38,11 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+      day: saturday
+      time: "09:00"
+      timezone: America/Toronto
+    cooldown:
+      default-days: 3
     open-pull-requests-limit: 5
     labels:
       - dependencies
