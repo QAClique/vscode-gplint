@@ -41,6 +41,8 @@ updates:
       day: saturday
       time: "09:00"
       timezone: America/Toronto
+    # Same 3-day release-age cooldown and Saturday schedule policy as npm above;
+    # security updates bypass both and still open immediately.
     cooldown:
       default-days: 3
     open-pull-requests-limit: 5
